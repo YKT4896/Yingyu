@@ -92,7 +92,7 @@ Android 8.0+（手机 / 平板） · Windows 10 / 11（x64） · 免费无广告
 
 | 微信赞赏 | 支付宝 |
 | :---: | :---: |
-| <img src="assets/sponsor/wechat.png" alt="微信赞赏码" width="240" height="240"> | <img src="assets/sponsor/alipay.jpg" alt="支付宝" width="240" height="240"> |
+| <img src="assets/sponsor/wechat.png" alt="微信赞赏码" width="240" height="240"> | <img src="assets/sponsor/alipay-qr.jpg" alt="支付宝" width="240" height="240"> |
 
 ## 👤 联系作者
 
