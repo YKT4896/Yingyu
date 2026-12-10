@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/icon.png" alt="Yingyu 软件图标" width="112" height="112">
+  <img src="assets/icon/icon.png" alt="Yingyu 软件图标" width="112" height="112">
   <h1>Yingyu</h1>
 </div>
 
