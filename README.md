@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/icon.png" width="96" height="96" alt="Yingyu · 映屿">
+<img src="assets/icon/icon.png" width="96" height="96" alt="Yingyu · 映屿">
 
 # Yingyu · 映屿
 
@@ -41,25 +41,25 @@ Android 8.0+（手机 / 平板） · Windows 10 / 11（x64） · 免费无广告
 
 | 放映厅首页 | 媒体库 |
 | :---: | :---: |
-| PC 首页 | PC 媒体库 |
+| ![PC 首页](assets/screenshots/pc-home.webp) | ![PC 媒体库](assets/screenshots/pc-library.webp) |
 | **影片详情页** | **随机推荐** |
-| PC 影片详情页 | PC 随机推荐 |
+| ![PC 影片详情页](assets/screenshots/pc-detail.webp) | ![PC 随机推荐](assets/screenshots/pc-random.webp) |
 | **搜索界面** | **搜索结果** |
-| PC 搜索界面 | PC 搜索结果 |
+| ![PC 搜索界面](assets/screenshots/pc-search.webp) | ![PC 搜索结果](assets/screenshots/pc-search-results.webp) |
 | **演员搜索** | |
-| PC 演员搜索 | PC 播放界面 |
+| ![PC 演员搜索](assets/screenshots/pc-actor-search.webp) | ![PC 播放界面](assets/screenshots/pc-playback.webp) |
 
 ### Android 平板端
 
-安卓平板首页
+![安卓平板首页](assets/screenshots/android-tablet-home.webp)
 
-安卓平板播放界面
+![安卓平板播放界面](assets/screenshots/android-tablet-playback.webp)
 
 ### Android 手机端
 
 | 放映厅首页 | 媒体库 | 搜索页面 | 账户界面 |
 | :---: | :---: | :---: | :---: |
-| 安卓手机首页 | 安卓手机媒体库 | 安卓手机搜索页面 | 安卓手机账户界面 |
+| ![安卓手机首页](assets/screenshots/android-phone-home.webp) | ![安卓手机媒体库](assets/screenshots/android-phone-library.webp) | ![安卓手机搜索页面](assets/screenshots/android-phone-search.webp) | ![安卓手机账户界面](assets/screenshots/android-phone-account.webp) |
 
 ## 📥 获取与安装
 
@@ -88,9 +88,11 @@ Android 8.0+（手机 / 平板） · Windows 10 / 11（x64） · 免费无广告
 
 ## 💖 赞助
 
-如果映屿对你有帮助，欢迎通过微信扫描下方赞赏码，自愿支持项目持续维护。感谢你的支持！
+如果映屿对你有帮助，欢迎通过下方赞赏码（微信 / 支付宝），自愿支持项目持续维护。感谢你的支持！
 
-<img src="assets/sponsor-qr.png" alt="映屿微信赞赏二维码" width="240" height="240">
+| 微信赞赏 | 支付宝 |
+| :---: | :---: |
+| ![微信赞赏码](assets/sponsor/wechat.png) | ![支付宝](assets/sponsor/alipay.jpg) |
 
 ## 👤 联系作者
 
