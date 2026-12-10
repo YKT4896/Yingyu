@@ -14,7 +14,7 @@
 
 Android 8.0+（手机 / 平板） · Windows 10 / 11（x64） · 免费无广告
 
-[更新日志](CHANGELOG.md) · [主要功能](#-主要功能) · [界面预览](#-界面预览) · [获取与安装](#-获取与安装) · [赞助](#-赞助) · [免责声明](#-免责声明)
+[更新日志](CHANGELOG.md) · [主要功能](#-主要功能) · [获取与安装](#-获取与安装) · [赞助](#-赞助) · [免责声明](#-免责声明)
 
 </div>
 
@@ -34,32 +34,6 @@ Android 8.0+（手机 / 平板） · Windows 10 / 11（x64） · 免费无广告
 - 🧭 **媒体库与续播**：支持多服务器 / 多账号快速切换与备注管理、全局搜索、随机推荐与跳过片头片尾；同一 Emby 服务器、同一账号下，手机 / 平板 / Windows 的观看进度、已看标记与续播位置自动同步，换设备无缝接续观看。
 - 💾 **离线下载与缓存管理**：支持剧集批量离线下载、专属缓存管理仪表盘与磁盘安全余量守护。
 - 🔄 **应用内更新**：内置国内镜像加速（CNB）与 GitHub 官方源自动回退，支持正式版与测试版更新检查。
-
-## 📸 界面预览
-
-### Windows 桌面端
-
-| 放映厅首页 | 媒体库 |
-| :---: | :---: |
-| ![PC 首页](assets/screenshots/pc-home.png) | ![PC 媒体库](assets/screenshots/pc-library.png) |
-| **影片详情页** | **随机推荐** |
-| ![PC 影片详情页](assets/screenshots/pc-detail.png) | ![PC 随机推荐](assets/screenshots/pc-random.png) |
-| **搜索界面** | **搜索结果** |
-| ![PC 搜索界面](assets/screenshots/pc-search.png) | ![PC 搜索结果](assets/screenshots/pc-search-results.png) |
-| **演员搜索** | |
-| ![PC 演员搜索](assets/screenshots/pc-actor-search.png) | ![PC 播放界面](assets/screenshots/pc-playback.png) |
-
-### Android 平板端
-
-![安卓平板首页](assets/screenshots/android-tablet-home.jpg)
-
-![安卓平板播放界面](assets/screenshots/android-tablet-playback.jpg)
-
-### Android 手机端
-
-| 放映厅首页 | 媒体库 | 搜索页面 | 账户界面 |
-| :---: | :---: | :---: | :---: |
-| ![安卓手机首页](assets/screenshots/android-phone-home.jpg) | ![安卓手机媒体库](assets/screenshots/android-phone-library.jpg) | ![安卓手机搜索页面](assets/screenshots/android-phone-search.jpg) | ![安卓手机账户界面](assets/screenshots/android-phone-account.jpg) |
 
 ## 📥 获取与安装
 
