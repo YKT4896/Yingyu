@@ -41,25 +41,25 @@ Android 8.0+（手机 / 平板） · Windows 10 / 11（x64） · 免费无广告
 
 | 放映厅首页 | 媒体库 |
 | :---: | :---: |
-| ![PC 首页](assets/screenshots/pc-home.png) | ![PC 媒体库](assets/screenshots/pc-library.png) |
+| PC 首页 | PC 媒体库 |
 | **影片详情页** | **随机推荐** |
-| ![PC 影片详情页](assets/screenshots/pc-detail.png) | ![PC 随机推荐](assets/screenshots/pc-random.png) |
+| PC 影片详情页 | PC 随机推荐 |
 | **搜索界面** | **搜索结果** |
-| ![PC 搜索界面](assets/screenshots/pc-search.png) | ![PC 搜索结果](assets/screenshots/pc-search-results.png) |
+| PC 搜索界面 | PC 搜索结果 |
 | **演员搜索** | |
-| ![PC 演员搜索](assets/screenshots/pc-actor-search.png) | ![PC 播放界面](assets/screenshots/pc-playback.png) |
+| PC 演员搜索 | PC 播放界面 |
 
 ### Android 平板端
 
-![安卓平板首页](assets/screenshots/android-tablet-home.jpg)
+安卓平板首页
 
-![安卓平板播放界面](assets/screenshots/android-tablet-playback.jpg)
+安卓平板播放界面
 
 ### Android 手机端
 
 | 放映厅首页 | 媒体库 | 搜索页面 | 账户界面 |
 | :---: | :---: | :---: | :---: |
-| ![安卓手机首页](assets/screenshots/android-phone-home.jpg) | ![安卓手机媒体库](assets/screenshots/android-phone-library.jpg) | ![安卓手机搜索页面](assets/screenshots/android-phone-search.jpg) | ![安卓手机账户界面](assets/screenshots/android-phone-account.jpg) |
+| 安卓手机首页 | 安卓手机媒体库 | 安卓手机搜索页面 | 安卓手机账户界面 |
 
 ## 📥 获取与安装
 
