@@ -44,9 +44,13 @@ Android 8.0+（手机 / 平板，仅 arm64） / Windows 10 / 11（x64） · 免�
 | 媒体库 | 影片详情页 |
 | :---: | :---: |
 | ![PC 媒体库](assets/screenshots/pc-library.webp) | ![PC 影片详情页](assets/screenshots/pc-detail.webp) |
-| **随机推荐** | **搜索界面** |
+
+| 随机推荐 | 搜索界面 |
+| :---: | :---: |
 | ![PC 随机推荐](assets/screenshots/pc-random.webp) | ![PC 搜索界面](assets/screenshots/pc-search.webp) |
-| **搜索结果** | **播放器样式** |
+
+| 搜索结果 | 播放器样式 |
+| :---: | :---: |
 | ![PC 搜索结果](assets/screenshots/pc-search-results.webp) | ![PC 播放界面](assets/screenshots/pc-playback.webp) |
 
 ### Android 平板端
