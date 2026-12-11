@@ -1,0 +1,27 @@
+--- a/src/opengl/gpu_tex.c
++++ b/src/opengl/gpu_tex.c
+@@ -668,7 +668,15 @@
+             break;
+ 
+         case GL_TEXTURE_RECTANGLE: tex->sampler_type = PL_SAMPLER_RECT; break;
+-        case GL_TEXTURE_EXTERNAL_OES: tex->sampler_type = PL_SAMPLER_EXTERNAL; break;
++        case GL_TEXTURE_EXTERNAL_OES:
++            if (params->external_yuv &&
++                !pl_opengl_has_ext(p->gl, "GL_EXT_YUV_target")) {
++                PL_ERR(gpu, "Raw external YUV sampling is unavailable");
++                goto error;
++            }
++            tex->sampler_type = params->external_yuv
++                ? PL_SAMPLER_EXTERNAL_YUV : PL_SAMPLER_EXTERNAL;
++            break;
+ 
+         default:
+             PL_ERR(gpu, "Failed mapping texture target %u to any equivalent "
+@@ -681,6 +689,7 @@
+     bool can_fbo = tex_gl->texture &&
+                    (fmt->caps & PL_FMT_CAP_RENDERABLE) &&
+                    tex->sampler_type != PL_SAMPLER_EXTERNAL &&
++                   tex->sampler_type != PL_SAMPLER_EXTERNAL_YUV &&
+                    dims < 3;
+ 
+     if (can_fbo && !tex_gl->fbo) {

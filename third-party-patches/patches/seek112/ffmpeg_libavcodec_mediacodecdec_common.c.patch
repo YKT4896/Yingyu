@@ -1,0 +1,25 @@
+--- a/ffmpeg/libavcodec/mediacodecdec_common.c
++++ b/ffmpeg/libavcodec/mediacodecdec_common.c
+@@ -909,6 +909,22 @@
+         }
+ 
+         if (info.size) {
++            /* MediaCodec ignores AVCodecContext.skip_frame. Avoid allocating
++             * and copying a full 4K/P010 picture that exact hr-seek will discard.
++             * Zero can represent an unknown input PTS: preserve it, along with
++             * EOF, target-near frames, all Dolby/Surface and disc transport. */
++            if (s->yy_seek_copy_enabled && !s->surface && !s->yy_disc_pts &&
++                !s->eos && s->yy_seek_target_us != AV_NOPTS_VALUE &&
++                s->yy_seek_target_us > 5000 && info.presentationTimeUs > 0 &&
++                info.presentationTimeUs < s->yy_seek_target_us - 5000) {
++                status = ff_AMediaCodec_releaseOutputBuffer(codec, index, 0);
++                if (status < 0) {
++                    av_log(avctx, AV_LOG_ERROR, "Failed to release pre-target copy buffer\n");
++                    return AVERROR_EXTERNAL;
++                }
++                s->output_buffer_count++;
++                return AVERROR(EAGAIN);
++            }
+             if (s->surface) {
+                 if ((ret = mediacodec_wrap_hw_buffer(avctx, s, index, &info, frame)) < 0) {
+                     av_log(avctx, AV_LOG_ERROR, "Failed to wrap MediaCodec buffer\n");

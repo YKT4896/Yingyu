@@ -1,0 +1,15 @@
+--- a/mpv/filters/f_decoder_wrapper.c
++++ b/mpv/filters/f_decoder_wrapper.c
+@@ -910,6 +910,12 @@
+             packet->pts < start_pts - .005 && !p->has_broken_packet_pts)
+             framedrop_type = 2;
+ 
++        // A decoded output can be reordered relative to the last input.
++        // Pass the exact hr-seek boundary, never infer it from input drop mode.
++        double copy_target = p->play_dir > 0 && !p->has_broken_packet_pts &&
++                             p->start == MP_NOPTS_VALUE && p->end == MP_NOPTS_VALUE
++                           ? p->start_pts : MP_NOPTS_VALUE;
++        p->decoder->control(p->decoder->f, VDCTRL_SET_COPY_SEEK_TARGET, &copy_target);
+         p->decoder->control(p->decoder->f, VDCTRL_SET_FRAMEDROP, &framedrop_type);
+     }
+ 

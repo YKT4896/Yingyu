@@ -1,0 +1,21 @@
+--- a/libavcodec/mediacodecdec_common.h
++++ b/libavcodec/mediacodecdec_common.h
+@@ -34,6 +34,8 @@
+ #include "avcodec.h"
+ #include "mediacodec_wrapper.h"
+ 
++#include "mediacodec_pts.h"
++
+ typedef struct MediaCodecDecContext {
+ 
+     AVCodecContext *avctx;
+@@ -64,6 +66,9 @@
+     int display_width;
+     int display_height;
+ 
++    int64_t yy_output_pts_us;
++    int yy_disc_pts;
++    YYMediaCodecPTS yy_pts;
+     uint64_t output_buffer_count;
+     ssize_t current_input_buffer;
+ 

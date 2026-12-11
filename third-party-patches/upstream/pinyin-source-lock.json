@@ -1,0 +1,26 @@
+{
+  "version": "3.3.0",
+  "url": "https://pub.dev/api/archives/pinyin-3.3.0.tar.gz",
+  "archive_sha256": "240f271a3c71af20c8d2757756b5ee8e9d79a955d37abad4b3568fd406b22411",
+  "files": {
+    "pubspec.yaml": "7e2193175cde89a9feb84b49cf3e78d1062fb04e0e254fdcaf9397af5a57ad36",
+    "README.md": "d81dbaa9be495557c8029d38da68b2164d6bdcc483d971183a307ec2aaa08194",
+    "LICENSE": "959dc353d2b2a9532bb54a0c8a53e9f6a1ec6bbe5e9502d7a9b438e8d407005a",
+    "lib/pinyin.dart": "5720d825c70fd267690c88349e743c78213672620e56e1ee498bbf83b3efd1ff",
+    "lib/data/simp_to_trad_map.dart": "7503fa825b30ebf4a80370d49093b06c94721255912dcc76c851edbac10eb2d3",
+    "lib/data/trad_to_simp_map.dart": "fe67ec39a744aeb3421cc88624d7b93a0c9c9e3c2faca9afa24d82b394d12ff3",
+    "lib/data/pinyin_map.dart": "a340916a91ef80485ad9250fbdadc5532916538bba7be2b4ae56e8b07ff7db71",
+    "lib/data/phrase_trad_to_simp.dart": "53241435ad80b9344b1796b658d95d31133dc5b33950598ac7b13c146a8eadba",
+    "lib/data/phrase_simp_to_trad.dart": "7a971e30c5cf85a0b3e734492411888b0d3764a3c963f5a1362877a72588d863",
+    "lib/data/phrase_map.dart": "e56ca00e63269fe439c32f5c41b1216f49e306aedba53572b2734c54ce29ae8e",
+    "lib/src/zhuyin_resource.dart": "b51c190e775fe31303cb86b44a7ca6ffc5aa37beb511be224728700b73777d70",
+    "lib/src/zhuyin_map.dart": "39a502757577d66933c8d40f42207d1659ca2d57e8b900ec3bd0e071ae03103d",
+    "lib/src/zhuyin_helper.dart": "aa5d2f4fcd7613ed8aa5ec450d4f7177a813c64c34b079fc79718527402c7433",
+    "lib/src/pinyin_resource.dart": "41c8f458fd57327dff0926b2e5f603b5933cc3f70d149d5fbc1f6513b6d3afc8",
+    "lib/src/pinyin_helper.dart": "2b53314d7e31ff57bbd7eac934d3c67387e13ac94d0cce2cc374abd19866c43f",
+    "lib/src/phrase_converter.dart": "fe0a9e10a42365a96bf95aa2f2dd8d2a592c175f08fbbd457d4bc138e5ef5166",
+    "lib/src/chinese_helper.dart": "62fe810852d0c8e4fb4da74383517e0b20a5024878c32acf9462caa853e62cea",
+    "lib/src/pinyin_format.dart": "b278f1ecee741694d349e1fffca83bf21b5c35ec521e6de55a3021b6ada54ec8",
+    "lib/src/pinyin_exception.dart": "9c2a92e88ab9428479221bc63e373048c75e8faec690c05786ee6aedc91ea4a2"
+  }
+}

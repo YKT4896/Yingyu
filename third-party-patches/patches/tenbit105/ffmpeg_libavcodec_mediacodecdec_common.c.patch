@@ -1,0 +1,121 @@
+--- a/ffmpeg/libavcodec/mediacodecdec_common.c
++++ b/ffmpeg/libavcodec/mediacodecdec_common.c
+@@ -37,6 +37,7 @@
+ #include "mediacodec.h"
+ #include "mediacodec_surface.h"
+ #include "mediacodec_sw_buffer.h"
++#include "yingyu_p010_copy.h"
+ #include "mediacodec_wrapper.h"
+ #include "mediacodecdec_common.h"
+ 
+@@ -165,6 +166,7 @@
+ }
+ 
+ enum {
++    COLOR_FormatYUVP010 = 54,
+     COLOR_FormatYUV420Planar                              = 0x13,
+     COLOR_FormatYUV420SemiPlanar                          = 0x15,
+     COLOR_FormatYCbYCr                                    = 0x19,
+@@ -183,6 +185,7 @@
+ 
+ } color_formats[] = {
+ 
++    { COLOR_FormatYUVP010, AV_PIX_FMT_P010LE },
+     { COLOR_FormatYUV420Planar,                              AV_PIX_FMT_YUV420P },
+     { COLOR_FormatYUV420SemiPlanar,                          AV_PIX_FMT_NV12    },
+     { COLOR_QCOM_FormatYUV420SemiPlanar,                     AV_PIX_FMT_NV12    },
+@@ -398,6 +401,19 @@
+             frame->linesize[0], frame->linesize[1], frame->linesize[2]);
+ 
+     switch (s->color_format) {
++    case COLOR_FormatYUVP010:
++        if (frame->linesize[0] <= 0 || frame->linesize[1] <= 0 ||
++            yy_p010_copy(frame->data[0], frame->linesize[0],
++                         frame->data[1], frame->linesize[1],
++                         frame->width, frame->height, data, size,
++                         info->offset, info->size, s->stride, s->slice_height,
++                         s->crop_left, s->crop_top) < 0) {
++            av_log(avctx, AV_LOG_ERROR, "Invalid P010 output layout or buffer bounds\n");
++            ret = AVERROR(EINVAL);
++            goto done;
++        }
++        break;
++
+     case COLOR_FormatYUV420Planar:
+         ff_mediacodec_sw_buffer_copy_yuv420_planar(avctx, s, data, size, info, frame);
+         break;
+@@ -468,7 +484,7 @@
+     AMEDIAFORMAT_GET_INT32(s->height, "height", 1);
+ 
+     AMEDIAFORMAT_GET_INT32(s->stride, "stride", 0);
+-    s->stride = s->stride > 0 ? s->stride : s->width;
++
+ 
+     AMEDIAFORMAT_GET_INT32(s->slice_height, "slice-height", 0);
+ 
+@@ -482,6 +498,19 @@
+     }
+ 
+     AMEDIAFORMAT_GET_INT32(s->color_format, "color-format", 1);
++    if (s->color_format == COLOR_FormatYUVP010) {
++        if (s->width <= 0 || s->width > (INT_MAX / 2 & ~1)) {
++            ret = AVERROR(EINVAL);
++            goto fail;
++        }
++        s->stride = s->stride > 0 ? s->stride : ((s->width + 1) & ~1) * 2;
++    } else {
++        s->stride = s->stride > 0 ? s->stride : s->width;
++    }
++    if (s->yy_p010_requested)
++        av_log(avctx, AV_LOG_INFO, "Yingyu precision requested=10 actual=%d format=%d\n",
++               s->color_format == COLOR_FormatYUVP010 ? 10 : 8, s->color_format);
++
+     avctx->pix_fmt = mcdec_map_color_format(avctx, s, s->color_format);
+     if (avctx->pix_fmt == AV_PIX_FMT_NONE) {
+         av_log(avctx, AV_LOG_ERROR, "Output color format is not supported\n");
+@@ -649,7 +678,18 @@
+         goto fail;
+     }
+ 
++    /* Only verified 10-bit, non-Dolby copy decoding negotiates P010.
++     * Surface/RPU ownership, flush and original timestamp transport stay intact. */
++    s->yy_p010_requested = s->yy_p010_requested && !s->surface &&
++                          ff_Build_SDK_INT(avctx) >= 33;
++    if (s->yy_p010_requested)
++        ff_AMediaFormat_setInt32(format, "color-format", COLOR_FormatYUVP010);
++    int yy_p010_fallback = 0;
++yy_p010_configure:
+     status = ff_AMediaCodec_configure(s->codec, format, s->surface, NULL, 0);
++    if (status < 0 && s->yy_p010_requested && !yy_p010_fallback)
++        goto yy_p010_compatibility;
++
+     if (status < 0) {
+         char *desc = ff_AMediaFormat_toString(format);
+         av_log(avctx, AV_LOG_ERROR,
+@@ -662,6 +702,8 @@
+     }
+ 
+     status = ff_AMediaCodec_start(s->codec);
++    if (status < 0 && s->yy_p010_requested && !yy_p010_fallback)
++        goto yy_p010_compatibility;
+     if (status < 0) {
+         char *desc = ff_AMediaFormat_toString(format);
+         av_log(avctx, AV_LOG_ERROR,
+@@ -684,6 +726,17 @@
+     av_log(avctx, AV_LOG_DEBUG, "MediaCodec %p started successfully\n", s->codec);
+ 
+     return 0;
++
++yy_p010_compatibility:
++    /* Some codecs accept configure but reject the output when starting.
++     * Both cases share this one bounded fallback, before any packets exist. */
++    yy_p010_fallback = 1;
++    av_log(avctx, AV_LOG_WARNING, "P010 negotiation rejected; using compatible output\n");
++    ff_AMediaCodec_delete(s->codec);
++    s->codec = ff_AMediaCodec_createCodecByName(s->codec_name, s->use_ndk_codec);
++    if (!s->codec) { ret = AVERROR_EXTERNAL; goto fail; }
++    ff_AMediaFormat_setInt32(format, "color-format", COLOR_FormatYUV420SemiPlanar);
++    goto yy_p010_configure;
+ 
+ fail:
+     av_log(avctx, AV_LOG_ERROR, "MediaCodec %p failed to start\n", s->codec);

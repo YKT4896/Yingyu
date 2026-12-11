@@ -1,0 +1,126 @@
+--- a/libavcodec/mediacodecdec_common.c
++++ b/libavcodec/mediacodecdec_common.c
+@@ -279,6 +279,7 @@
+     int status = 0;
+     AVMediaCodecBuffer *buffer = NULL;
+ 
++    s->yy_output_pts_us = info->presentationTimeUs;
+     frame->buf[0] = NULL;
+     frame->width = avctx->width;
+     frame->height = avctx->height;
+@@ -367,16 +368,24 @@
+         goto done;
+     }
+ 
++    int64_t output_pts = info->presentationTimeUs;
++    if (s->yy_disc_pts && !s->surface &&
++        (ret = yy_mc_pts_restore(&s->yy_pts, output_pts, &output_pts)) < 0) {
++        av_log(avctx, AV_LOG_ERROR, "MediaCodec timestamp transport mismatch\n");
++        goto done;
++    }
++
+     /* Override frame->pkt_pts as ff_get_buffer will override its value based
+      * on the last avpacket received which is not in sync with the frame:
+      *   * N avpackets can be pushed before 1 frame is actually returned
+      *   * 0-sized avpackets are pushed to flush remaining frames at EOS */
+-    if (avctx->pkt_timebase.num && avctx->pkt_timebase.den) {
+-        frame->pts = av_rescale_q(info->presentationTimeUs,
+-                                      AV_TIME_BASE_Q,
+-                                      avctx->pkt_timebase);
++    if (output_pts == AV_NOPTS_VALUE) {
++        frame->pts = AV_NOPTS_VALUE;
++    } else if (avctx->pkt_timebase.num && avctx->pkt_timebase.den) {
++        frame->pts = av_rescale_q(output_pts, AV_TIME_BASE_Q,
++                                  avctx->pkt_timebase);
+     } else {
+-        frame->pts = info->presentationTimeUs;
++        frame->pts = output_pts;
+     }
+     frame->pkt_dts = AV_NOPTS_VALUE;
+ 
+@@ -547,6 +556,7 @@
+     FFAMediaCodec *codec = s->codec;
+     int status;
+ 
++    yy_mc_pts_flush(&s->yy_pts);
+     s->output_buffer_count = 0;
+ 
+     s->draining = 0;
+@@ -692,6 +702,7 @@
+     int status;
+     int64_t input_dequeue_timeout_us = wait ? INPUT_DEQUEUE_TIMEOUT_US : 0;
+     int64_t pts;
++    int64_t original_pts;
+ 
+     if (s->flushing) {
+         av_log(avctx, AV_LOG_ERROR, "Decoder is flushing and cannot accept new buffer "
+@@ -738,6 +749,8 @@
+             pts = av_rescale_q(pts, avctx->pkt_timebase, AV_TIME_BASE_Q);
+         }
+ 
++        original_pts = pkt->pts == AV_NOPTS_VALUE ? AV_NOPTS_VALUE : pts;
++
+         if (need_draining) {
+             uint32_t flags = ff_AMediaCodec_getBufferFlagEndOfStream(codec);
+ 
+@@ -760,14 +773,30 @@
+         memcpy(data, pkt->data + offset, size);
+         offset += size;
+ 
++        if (s->yy_disc_pts && !s->surface) {
++            status = yy_mc_pts_prepare(&s->yy_pts, &pts);
++            if (status < 0) {
++                av_log(avctx, AV_LOG_ERROR, "MediaCodec timestamp transport exhausted\n");
++                return status;
++            }
++        }
+         status = ff_AMediaCodec_queueInputBuffer(codec, index, 0, size, pts, 0);
+         if (status < 0) {
+             av_log(avctx, AV_LOG_ERROR, "Failed to queue input buffer (status = %d)\n", status);
+             return AVERROR_EXTERNAL;
+         }
+ 
+-        av_log(avctx, AV_LOG_TRACE,
+-               "Queued input buffer %zd size=%zd ts=%"PRIi64"\n", index, size, pts);
++        if (s->yy_disc_pts && !s->surface) {
++            yy_mc_pts_commit(&s->yy_pts, pts, original_pts);
++            av_log(avctx, AV_LOG_TRACE,
++                   "Yingyu timestamp transport input token_us=%"PRIi64
++                   " original_us=%"PRIi64" unknown=%d matched=1\n", pts,
++                   original_pts == AV_NOPTS_VALUE ? 0 : original_pts,
++                   original_pts == AV_NOPTS_VALUE);
++        } else {
++            av_log(avctx, AV_LOG_TRACE,
++                   "Queued input buffer %zd size=%zd ts=%"PRIi64"\n", index, size, pts);
++        }
+     }
+ 
+     if (offset == 0)
+@@ -804,10 +833,23 @@
+ 
+     index = ff_AMediaCodec_dequeueOutputBuffer(codec, &info, output_dequeue_timeout_us);
+     if (index >= 0) {
+-        av_log(avctx, AV_LOG_TRACE, "Got output buffer %zd"
+-                " offset=%" PRIi32 " size=%" PRIi32 " ts=%" PRIi64
+-                " flags=%" PRIu32 "\n", index, info.offset, info.size,
+-                info.presentationTimeUs, info.flags);
++        if (s->yy_disc_pts && !s->surface) {
++            int64_t original_pts = AV_NOPTS_VALUE;
++            int matched = info.size > 0 &&
++                yy_mc_pts_restore(&s->yy_pts, info.presentationTimeUs,
++                                  &original_pts) == 0;
++            av_log(avctx, AV_LOG_TRACE,
++                   "Yingyu timestamp transport output token_us=%"PRIi64
++                   " original_us=%"PRIi64" unknown=%d matched=%d\n",
++                   info.presentationTimeUs,
++                   original_pts == AV_NOPTS_VALUE ? 0 : original_pts,
++                   original_pts == AV_NOPTS_VALUE, matched);
++        } else {
++            av_log(avctx, AV_LOG_TRACE, "Got output buffer %zd"
++                    " offset=%" PRIi32 " size=%" PRIi32 " ts=%" PRIi64
++                    " flags=%" PRIu32 "\n", index, info.offset, info.size,
++                    info.presentationTimeUs, info.flags);
++        }
+ 
+         if (info.flags & ff_AMediaCodec_getBufferFlagEndOfStream(codec)) {
+             s->eos = 1;

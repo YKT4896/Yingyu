@@ -1,0 +1,96 @@
+--- a/sub/sd_lavc.c
++++ b/sub/sd_lavc.c
+@@ -57,6 +57,7 @@
+ 
+ struct sd_lavc_priv {
+     float yingyu_sub_position;
++    float yingyu_sub_layout_sample;
+     bool yingyu_sub_position_valid;
+     AVCodecContext *avctx;
+     AVPacket *avpkt;
+@@ -450,6 +451,27 @@
+     return travel ? (float)((automatic - margin) * 100.0 / travel) : 100.0f;
+ }
+ 
++/* Read only the current lower-band composition, after native scaling. This
++ * uses the same margin/travel as manual positioning; it never moves pixels. */
++static float yingyu_authored_subtitle_position(struct sub_bitmaps *imgs,
++                                             struct mp_osd_res screen)
++{
++    int64_t top = INT64_MAX, bottom = INT64_MIN;
++    for (int i = 0; i < imgs->num_parts; i++) {
++        struct sub_bitmap *part = &imgs->parts[i];
++        if (yingyu_dialogue_part(part, screen.h)) {
++            top = MPMIN(top, (int64_t)part->y);
++            bottom = MPMAX(bottom, (int64_t)part->y + part->dh);
++        }
++    }
++    if (top == INT64_MAX) return NAN;
++    int margin = MPMAX(2, screen.h / 40);
++    int64_t travel = (int64_t)screen.h - 2 * margin - (bottom - top);
++    if (bottom <= top || travel <= 0) return NAN;
++    double value = (top - margin) * 100.0 / travel;
++    return value >= 0.0 && value <= 100.0 ? value : NAN;
++}
++
+ static struct sub_bitmaps *get_bitmaps(struct sd *sd, struct mp_osd_res d,
+                                        int format, double pts)
+ {
+@@ -457,6 +479,23 @@
+     priv->yingyu_sub_position = NAN;
+     priv->yingyu_sub_position_valid = false;
+     struct mp_subtitle_opts *opts = sd->opts;
++    // Resolve a single snapshot, so a slider write cannot expose a half-applied
++    // screen/below/sub-pos combination to the render thread.
++    struct mp_subtitle_opts placement = *opts;
++    const float layout = opts->yingyu_sub_layout;
++    priv->yingyu_sub_layout_sample = layout;
++    if (layout == -1.0f) {
++        placement.yingyu_sub_screen = false;
++        placement.yingyu_sub_below_picture = false;
++        placement.stretch_image_subs = false;
++        placement.sub_pos = 100;
++    } else if (layout == -2.0f || (layout >= 0.0f && layout <= 100.0f)) {
++        placement.yingyu_sub_screen = true;
++        placement.yingyu_sub_below_picture = layout == -2.0f;
++        placement.sub_pos = layout == -2.0f ? 100 : layout;
++    }
++    opts = &placement;
++
+ 
+     priv->current_pts = pts;
+ 
+@@ -538,8 +577,13 @@
+         }
+     }
+ 
+-    if (opts->yingyu_sub_screen)
+-        priv->yingyu_sub_position = yingyu_subtitle_screen_position(res, d, opts->sub_pos, opts->yingyu_sub_below_picture);
++    if (opts->yingyu_sub_screen) {
++        float derived = yingyu_subtitle_screen_position(res, d, opts->sub_pos, opts->yingyu_sub_below_picture);
++        priv->yingyu_sub_position = opts->yingyu_sub_below_picture || !isfinite(derived)
++            ? derived : opts->sub_pos;
++    } else {
++        priv->yingyu_sub_position = yingyu_authored_subtitle_position(res, d);
++    }
+     priv->yingyu_sub_position_valid = isfinite(priv->yingyu_sub_position);
+ 
+     if (priv->prevret_num != res->num_parts)
+@@ -706,6 +750,17 @@
+ {
+     struct sd_lavc_priv *priv = sd->priv;
+     switch (cmd) {
++    case SD_CTRL_YINGYU_SUB_POSITION_LAYOUT: {
++        float *query = arg;
++        if (!priv->yingyu_sub_position_valid ||
++            priv->yingyu_sub_layout_sample != query[0])
++            return CONTROL_UNKNOWN;
++        query[1] = priv->yingyu_sub_position;
++        return CONTROL_OK;
++    }
++    case SD_CTRL_UPDATE_OPTS:
++        priv->yingyu_sub_position_valid = false;
++        return CONTROL_OK;
+     case SD_CTRL_YINGYU_SUB_POSITION:
+         if (!priv->yingyu_sub_position_valid)
+             return CONTROL_UNKNOWN;

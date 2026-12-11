@@ -1,0 +1,255 @@
+--- a/mpv/player/command.c
++++ b/mpv/player/command.c
+@@ -2659,6 +2659,25 @@
+     return res;
+ }
+ 
++static int mp_property_yingyu_enhancement(void *ctx, struct m_property *prop,
++                                          int action, void *arg)
++{
++    MPContext *mpctx = ctx;
++    if (!mpctx->video_out) return M_PROPERTY_UNAVAILABLE;
++    int valid = m_property_read_sub_validate(ctx, prop, action, arg);
++    if (valid != M_PROPERTY_VALID) return valid;
++    struct voctrl_yingyu_enhancement data = {0};
++    if (vo_control(mpctx->video_out, VOCTRL_YINGYU_ENHANCEMENT, &data) != VO_TRUE)
++        return M_PROPERTY_UNAVAILABLE;
++    struct m_sub_property props[] = {
++        {"frame", SUB_PROP_INT64(data.frame)},
++        {"valid", SUB_PROP_BOOL(data.valid)},
++        {"shader", SUB_PROP_STR(data.shader)},
++        {0}
++    };
++    return m_property_read_sub(props, action, arg);
++}
++
+ static int mp_property_vo_passes(void *ctx, struct m_property *prop,
+                                  int action, void *arg)
+ {
+@@ -4013,6 +4032,7 @@
+     M_PROPERTY_ALIAS("height", "video-params/h"),
+     {"current-window-scale", mp_property_current_window_scale},
+     {"vo-configured", mp_property_vo_configured},
++    {"yingyu-enhancement-state", mp_property_yingyu_enhancement},
+     {"vo-passes", mp_property_vo_passes},
+     {"hdr-metadata", mp_property_hdr_metadata},
+     {"perf-info", mp_property_perf_info},
+--- a/mpv/video/out/gpu/yingyu_dolby_enhance.h
++++ b/mpv/video/out/gpu/yingyu_dolby_enhance.h
+@@ -11,6 +11,7 @@
+     struct pl_hook hook;
+     char *header;
+     char *description;
++    char hash[65];
+ };
+ 
+ static struct pl_hook_res yy_dolby_enhance_run(void *priv,
+@@ -76,8 +77,9 @@
+     p->header = talloc_asprintf(p,
+         "%.*svec4 yy_pointwise(vec4 original) {\n%.*s",
+         BSTR_P(prefix), BSTR_P(rest));
+-    p->description = talloc_asprintf(p, "Yingyu Dolby gain %02x%02x%02x%02x%02x%02x",
+-        hash[0], hash[1], hash[2], hash[3], hash[4], hash[5]);
++    for (int i = 0; i < 32; i++)
++        snprintf(p->hash + 2*i, 3, "%02x", hash[i]);
++    p->description = talloc_asprintf(p, "Yingyu Dolby gain %s", p->hash);
+     uint64_t signature = 0;
+     memcpy(&signature, hash, sizeof(signature));
+     p->hook = (struct pl_hook) {
+--- a/mpv/video/out/vo.h
++++ b/mpv/video/out/vo.h
+@@ -123,6 +123,7 @@
+     /* private to vo_gpu and vo_gpu_next */
+     VOCTRL_EXTERNAL_RESIZE,
+ 
++    VOCTRL_YINGYU_ENHANCEMENT, // struct voctrl_yingyu_enhancement*
+     VOCTRL_HDR_METADATA,            // struct mp_hdr_metadata*
+ };
+ 
+@@ -145,6 +146,12 @@
+     bool playing;
+     bool paused;
+     int percent_pos;
++};
++
++struct voctrl_yingyu_enhancement {
++    int64_t frame;
++    bool valid;
++    char shader[65];
+ };
+ 
+ // VOCTRL_PERFORMANCE_DATA
+--- a/mpv/video/out/vo_gpu_next.c
++++ b/mpv/video/out/vo_gpu_next.c
+@@ -41,6 +41,7 @@
+ #include "gpu/video.h"
+ #include "gpu/video_shaders.h"
+ #include "gpu/yingyu_dolby_enhance.h"
++#include "gpu/yingyu_enhancement_proof.h"
+ #include "sub/osd.h"
+ #include "gpu_next/context.h"
+ 
+@@ -192,6 +193,7 @@
+     // Performance data of last frame
+     struct frame_info perf_fresh;
+     struct frame_info perf_redraw;
++    struct yy_enhancement_proof yy_proof;
+ 
+     bool delayed_peak;
+     bool inter_preserve;
+@@ -841,6 +843,7 @@
+     default: abort();
+     }
+ 
++    yy_proof_dispatch(&p->yy_proof, info->pass->shader->description);
+     frame->count = info->index + 1;
+     pl_dispatch_info_move(&frame->info[info->index], info->pass);
+ }
+@@ -993,6 +996,7 @@
+     pl_gpu gpu = p->gpu;
+     // A seek flush invalidates codec buffer indices before the first new VO
+     // frame arrives. Never remap those old frames or swap an undrawn buffer.
++    p->yy_proof.pending = p->yy_proof.observing = false;
+     if (yy_dovi_skip_draw(vo, frame))
+         return;
+     update_options(vo);
+@@ -1155,6 +1159,15 @@
+         }
+     }
+ 
++    // Observe only this draw, never the historical performance arrays.
++    const char *yy_shader = "";
++    bool yy_supported = params.num_hooks == 0;
++    if (params.num_hooks == 1 && params.hooks[0]->hook == yy_dolby_enhance_run) {
++        struct yy_dolby_enhance *gain = params.hooks[0]->priv;
++        yy_shader = gain->hash;
++        yy_supported = true;
++    }
++    yy_proof_begin(&p->yy_proof, yy_shader, yy_supported);
+     // Render frame
+     if (!pl_render_image_mix(p->rr, &mix, &target, &params)) {
+         MP_ERR(vo, "Failed rendering frame!\n");
+@@ -1185,6 +1198,7 @@
+ done:
+     if (yy_dovi_finish_obsolete_draw(vo))
+         return;
++    yy_proof_rendered(&p->yy_proof, valid && mix.num_frames > 0);
+     // Keep the real render error above. A failed frame has no valid
+     // colors; use neutral black instead of a purple diagnostic picture.
+     if (!valid)
+@@ -1202,7 +1216,9 @@
+     struct ra_swapchain *sw = p->ra_ctx->swapchain;
+ 
+     if (p->frame_pending) {
+-        if (!pl_swapchain_submit_frame(p->sw))
++        bool submitted = pl_swapchain_submit_frame(p->sw);
++        yy_proof_presented(&p->yy_proof, submitted);
++        if (!submitted)
+             MP_ERR(vo, "Failed presenting frame!\n");
+         p->frame_pending = false;
+     }
+@@ -1564,10 +1580,18 @@
+     }
+ 
+     case VOCTRL_RESET:
++        yy_proof_invalidate(&p->yy_proof);
+         // Defer until the first new frame (unique ID) actually arrives
+         p->want_reset = true;
+         return VO_TRUE;
+ 
++    case VOCTRL_YINGYU_ENHANCEMENT: {
++        struct voctrl_yingyu_enhancement *proof = data;
++        proof->frame = p->yy_proof.frame;
++        proof->valid = p->yy_proof.valid;
++        memcpy(proof->shader, p->yy_proof.shader, sizeof(proof->shader));
++        return VO_TRUE;
++    }
+     case VOCTRL_PERFORMANCE_DATA: {
+         struct voctrl_performance_data *perf = data;
+         copy_frame_info_to_mp(&p->perf_fresh, &perf->fresh);
+--- a/mpv/video/out/gpu/yingyu_enhancement_proof.h
++++ b/mpv/video/out/gpu/yingyu_enhancement_proof.h
+@@ -0,0 +1,83 @@
++/* Read-only evidence for the optional Yingyu Dolby gain. No GPU work or
++ * playback changes. A dispatched, rendered and submitted frame is required.
++ */
++#ifndef YINGYU_ENHANCEMENT_PROOF_H
++#define YINGYU_ENHANCEMENT_PROOF_H
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdatomic.h>
++#include <string.h>
++#include <limits.h>
++
++struct yy_enhancement_proof {
++    int64_t frame;
++    bool valid, tracking, observing, config_valid;
++    bool saw_dispatch, saw_gain, matched_gain, foreign_gain, pending;
++    char shader[65], expected[65], pending_shader[65];
++};
++
++// A VO can be replaced while a player stays alive. Never recycle its evidence
++// numbers; this counter is diagnostic only, unrelated to timestamps/progress.
++static atomic_uint_fast64_t yy_proof_sequence = ATOMIC_VAR_INIT(0);
++
++static void yy_proof_invalidate(struct yy_enhancement_proof *p)
++{
++    p->valid = p->pending = p->observing = false;
++}
++
++static void yy_proof_begin(struct yy_enhancement_proof *p,
++                           const char *shader, bool supported)
++{
++    p->pending = false;
++    if (shader && shader[0]) p->tracking = true;
++    p->observing = p->tracking;
++    p->config_valid = supported && shader &&
++        (strlen(shader) == 0 || strlen(shader) == 64);
++    p->saw_dispatch = p->saw_gain = p->matched_gain = p->foreign_gain = false;
++    p->expected[0] = '\0';
++    if (p->config_valid) strcpy(p->expected, shader);
++}
++
++static void yy_proof_dispatch(struct yy_enhancement_proof *p, const char *desc)
++{
++    if (!p->observing || !desc) return;
++    p->saw_dispatch = true;
++    const char *gain = strstr(desc, "Yingyu Dolby gain ");
++    if (!gain) return;
++    p->saw_gain = true;
++    gain += strlen("Yingyu Dolby gain ");
++    if (p->expected[0] && strncmp(gain, p->expected, 64) == 0)
++        p->matched_gain = true;
++    else
++        p->foreign_gain = true;
++}
++
++static void yy_proof_rendered(struct yy_enhancement_proof *p, bool rendered)
++{
++    p->pending = p->observing && p->config_valid && p->saw_dispatch && rendered &&
++        (p->expected[0] ? p->matched_gain && !p->foreign_gain : !p->saw_gain);
++    if (p->observing && !p->pending) p->valid = false;
++    p->observing = false;
++    if (p->pending) strcpy(p->pending_shader, p->expected);
++}
++
++static void yy_proof_presented(struct yy_enhancement_proof *p, bool submitted)
++{
++    uint_fast64_t next = atomic_load_explicit(&yy_proof_sequence, memory_order_relaxed);
++    if (p->pending && submitted) {
++        do {
++            if (next >= INT64_MAX) {
++                p->valid = p->pending = false;
++                return;
++            }
++        } while (!atomic_compare_exchange_weak_explicit(&yy_proof_sequence,
++                     &next, next + 1, memory_order_relaxed, memory_order_relaxed));
++        p->frame = next + 1;
++        strcpy(p->shader, p->pending_shader);
++        p->valid = true;
++    } else if (p->pending || !submitted) {
++        p->valid = false;
++    }
++    p->pending = false;
++}
++#endif

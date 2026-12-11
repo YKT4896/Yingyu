@@ -1,0 +1,16 @@
+--- a/demux/demux_lavf.c
++++ b/demux/demux_lavf.c
+@@ -1401,11 +1401,11 @@
+                 if (r >= 0 && avio_tell(priv->pb) != indexed_pos) r = -1;
+                 fallback = "byte-position";
+                 if (r >= 0)
+-                    MP_VERBOSE(demuxer, "Yingyu CLPI indexed landing; exact decode retained.\n");
++                    MP_WARN(demuxer, "Yingyu CLPI indexed landing; exact decode retained.\n");
+             }
+         }
+         if (r < 0)
+-            MP_VERBOSE(demuxer, "Yingyu CLPI timestamp fallback: %s.\n", fallback);
++            MP_WARN(demuxer, "Yingyu CLPI timestamp fallback: %s.\n", fallback);
+     }
+     if (r < 0)
+         r = av_seek_frame(priv->avfc, seek_stream, seek_pts_av, avsflags);

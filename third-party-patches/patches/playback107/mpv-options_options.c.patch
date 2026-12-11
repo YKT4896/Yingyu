@@ -1,0 +1,10 @@
+--- a/options/options.c
++++ b/options/options.c
+@@ -289,6 +289,7 @@
+         {"stretch-dvd-subs", OPT_BOOL(stretch_dvd_subs)},
+         {"stretch-image-subs-to-screen", OPT_BOOL(stretch_image_subs)},
+         {"yingyu-subtitle-screen-position", OPT_BOOL(yingyu_sub_screen)},
++        {"yingyu-subtitle-below-picture", OPT_BOOL(yingyu_sub_below_picture)},
+         {"image-subs-video-resolution", OPT_BOOL(image_subs_video_res)},
+         {"sub-fix-timing", OPT_BOOL(sub_fix_timing)},
+         {"sub-pos", OPT_FLOAT(sub_pos), M_RANGE(0.0, 150.0)},

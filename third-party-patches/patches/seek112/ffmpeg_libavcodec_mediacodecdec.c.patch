@@ -1,0 +1,31 @@
+--- a/ffmpeg/libavcodec/mediacodecdec.c
++++ b/ffmpeg/libavcodec/mediacodecdec.c
+@@ -60,6 +60,7 @@
+     int yy_dovi_mapping;
+     int yy_dovi_raw;
+     int yy_disc_pts;
++    int64_t yy_copy_seek_target_us;
+     YYDoviQueue yy_dovi;
+ } MediaCodecH264DecContext;
+ 
+@@ -469,6 +470,11 @@
+             return AVERROR(EAGAIN);
+         }
+     }
++
++    /* No input packet is skipped. Only already decoded, timestamped
++       ordinary copy output strictly before the exact target avoids CPU copy. */
++    s->ctx->yy_seek_target_us = s->yy_copy_seek_target_us;
++    s->ctx->yy_seek_copy_enabled = !s->yy_dovi_mapping && !s->yy_dovi_raw;
+ 
+     /* poll for new frame */
+     ret = ff_mediacodec_dec_receive(avctx, s->ctx, frame, false);
+@@ -590,6 +596,8 @@
+       OFFSET(yy_dovi_raw), AV_OPT_TYPE_BOOL, {.i64 = 0}, 0, 1, VD },
+     { "yingyu_disc_pts", "Preserve original timestamps through MediaCodec-copy transport",
+       OFFSET(yy_disc_pts), AV_OPT_TYPE_BOOL, {.i64 = 0}, 0, 1, VD },
++    { "yingyu_copy_seek_target_us", "Exact seek pre-target copy boundary; disabled by default",
++      OFFSET(yy_copy_seek_target_us), AV_OPT_TYPE_INT64, {.i64 = AV_NOPTS_VALUE}, INT64_MIN, INT64_MAX, VD },
+     { "delay_flush", "Delay flush until hw output buffers are returned to the decoder",
+                      OFFSET(delay_flush), AV_OPT_TYPE_BOOL, {.i64 = 0}, 0, 1, VD },
+     { "ndk_codec", "Use MediaCodec from NDK",

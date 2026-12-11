@@ -1,0 +1,29 @@
+--- a/player/command.c
++++ b/player/command.c
+@@ -3855,6 +3855,18 @@
+     {(name), mp_property_deprecated_alias, .priv = (real_property)}
+ 
+ // Base list of properties. This does not include option-mapped properties.
++/* Read-only selected codec metadata, including an explicit zero. Existing
++ * preloaded/Dolby properties and their unavailable semantics are unchanged. */
++static int property_yingyu_hdr_source_dv(void *ctx, struct m_property *prop,
++                                       int action, void *arg)
++{
++    struct MPContext *mpctx = ctx;
++    struct track *track = mpctx->current_track[0][STREAM_VIDEO];
++    if (!track || !track->stream || !track->stream->codec)
++        return M_PROPERTY_UNAVAILABLE;
++    return m_property_int_ro(action, arg, track->stream->codec->dv_profile);
++}
++
+ static const struct m_property mp_properties_base[] = {
+     // General
+     {"pid", mp_property_pid},
+@@ -3921,6 +3933,7 @@
+     {"chapter-list", mp_property_list_chapters},
+     {"track-list", property_list_tracks},
+     {"current-tracks", property_current_tracks},
++    {"yingyu-hdr-source-dv-profile", property_yingyu_hdr_source_dv},
+     {"yingyu-preloaded-dolby-vision-profile", property_yingyu_preloaded_dovi},
+     {"edition-list", property_list_editions},
+ 

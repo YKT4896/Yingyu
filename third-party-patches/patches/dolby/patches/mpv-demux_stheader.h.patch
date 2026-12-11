@@ -1,0 +1,10 @@
+--- a/demux/stheader.h
++++ b/demux/stheader.h
+@@ -98,6 +98,7 @@
+     struct replaygain_data *replaygain_data;
+ 
+     // STREAM_VIDEO
++    uint8_t dv_profile, dv_level;
+     bool avi_dts;         // use DTS timing; first frame and DTS is 0
+     double fps;           // frames per second (set only if constant fps)
+     bool reliable_fps;    // the fps field is definitely not broken

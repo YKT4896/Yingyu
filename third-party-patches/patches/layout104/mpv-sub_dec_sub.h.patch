@@ -1,0 +1,10 @@
+--- a/sub/dec_sub.h
++++ b/sub/dec_sub.h
+@@ -21,6 +21,7 @@
+     SD_CTRL_SET_VIDEO_DEF_FPS,
+     SD_CTRL_UPDATE_OPTS,
+     SD_CTRL_YINGYU_SUB_POSITION,
++    SD_CTRL_YINGYU_SUB_POSITION_LAYOUT,
+ };
+ 
+ enum sd_text_type {

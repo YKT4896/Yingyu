@@ -1,0 +1,40 @@
+{
+  "version": "v0.40.0",
+  "license": "LGPL-2.1-or-later",
+  "source_files": [
+    {
+      "name": "mpv040-command",
+      "url": "https://raw.githubusercontent.com/mpv-player/mpv/v0.40.0/player/command.c",
+      "sha256": "2e4a1fd2e233282601c29c0b35ca583871fb5a3d2a980758fefb5505be71eb23",
+      "bytes": 271808,
+      "file": "mpv040-command.txt"
+    },
+    {
+      "name": "mpv040-stheader",
+      "url": "https://raw.githubusercontent.com/mpv-player/mpv/v0.40.0/demux/stheader.h",
+      "sha256": "44286b4627f67ac5b70fe0af6603ebcd94cf5f192e140a8bdd25480dfc32e26e",
+      "bytes": 4649,
+      "file": "mpv040-stheader.txt"
+    },
+    {
+      "name": "mpv040-mkv",
+      "url": "https://raw.githubusercontent.com/mpv-player/mpv/v0.40.0/demux/demux_mkv.c",
+      "sha256": "361258854aef3e538fc592c689f9b0b46ef39bd943161b21cc27f2c1ddb78d86",
+      "bytes": 130827,
+      "file": "mpv040-mkv.txt"
+    },
+    {
+      "name": "mpv040-lavf",
+      "url": "https://raw.githubusercontent.com/mpv-player/mpv/v0.40.0/demux/demux_lavf.c",
+      "sha256": "70f88ff11ba5960420b14070522858eaee1c67333a341442f64e544f3899aacc",
+      "bytes": 51373,
+      "file": "mpv040-lavf.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mpv-player/mpv/v0.40.0/TOOLS/matroska.py",
+      "file": "matroska.py.txt",
+      "sha256": "0cf9a83bfd4cf9e4457b55b37187124b4c14b4f4c889f621a971d34465c0ec10"
+    }
+  ],
+  "adaptation": "FFmpeg n6.0 packet side data; read-only preloaded default-video selector; no upstream version replacement"
+}

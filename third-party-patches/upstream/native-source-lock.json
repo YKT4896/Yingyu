@@ -1,0 +1,74 @@
+[
+  {
+    "name": "mpv",
+    "repository": "https://github.com/mpv-player/mpv",
+    "revision": "78d43740f52db817d98bcf24fb30a76ab6fa13ff",
+    "url": "https://codeload.github.com/mpv-player/mpv/zip/78d43740f52db817d98bcf24fb30a76ab6fa13ff",
+    "file": "dependencies/native-sources/mpv-78d43740f52db817d98bcf24fb30a76ab6fa13ff.zip",
+    "sha256": "75e31ece965fa698c74e293c8cafbcdb746b80d68dbd4b75fabb60c4def0cb4d"
+  },
+  {
+    "name": "ffmpeg",
+    "repository": "https://github.com/FFmpeg/FFmpeg",
+    "revision": "n6.0",
+    "url": "https://codeload.github.com/FFmpeg/FFmpeg/zip/n6.0",
+    "file": "dependencies/native-sources/ffmpeg-n6.0.zip",
+    "sha256": "dc22aee07c9339f8b16162d3c1927b8e310981bc96d97216a1d6564c150908c7"
+  },
+  {
+    "name": "libass",
+    "repository": "https://github.com/libass/libass",
+    "revision": "0.17.1",
+    "url": "https://codeload.github.com/libass/libass/zip/0.17.1",
+    "file": "dependencies/native-sources/libass-0.17.1.zip",
+    "sha256": "c5e772d0aee188e656402b989548765b56fee39ad1316afeb60735a1c9c677b6"
+  },
+  {
+    "name": "harfbuzz",
+    "repository": "https://github.com/harfbuzz/harfbuzz",
+    "revision": "7.2.0",
+    "url": "https://codeload.github.com/harfbuzz/harfbuzz/zip/7.2.0",
+    "file": "dependencies/native-sources/harfbuzz-7.2.0.zip",
+    "sha256": "9c0548240d3e35351faf8b8d3878c7004360a308058bd70e6bfb48b523589073"
+  },
+  {
+    "name": "fribidi",
+    "repository": "https://github.com/fribidi/fribidi",
+    "revision": "v1.0.12",
+    "url": "https://codeload.github.com/fribidi/fribidi/zip/v1.0.12",
+    "file": "dependencies/native-sources/fribidi-v1.0.12.zip",
+    "sha256": "f4b8e31d934faff66696c0425cc1af68e4990e97027e3afc34dcbc4079ec6d46"
+  },
+  {
+    "name": "freetype",
+    "repository": "https://github.com/freetype/freetype",
+    "revision": "VER-2-13-0",
+    "url": "https://codeload.github.com/freetype/freetype/zip/VER-2-13-0",
+    "file": "dependencies/native-sources/freetype-VER-2-13-0.zip",
+    "sha256": "59c85e68e881e1ca56c84c0ce8884d6e2b3667695792a775ebac8d1bc8ac1a41"
+  },
+  {
+    "name": "mbedtls",
+    "repository": "https://github.com/Mbed-TLS/mbedtls",
+    "revision": "v3.4.0",
+    "url": "https://codeload.github.com/Mbed-TLS/mbedtls/zip/v3.4.0",
+    "file": "dependencies/native-sources/mbedtls-v3.4.0.zip",
+    "sha256": "9969088c86eb89f6f0a131e699c46ff57058288410f2087bd0d308f65e9fccb5"
+  },
+  {
+    "name": "dav1d",
+    "repository": "https://github.com/videolan/dav1d",
+    "revision": "1.2.0",
+    "url": "https://codeload.github.com/videolan/dav1d/zip/1.2.0",
+    "file": "dependencies/native-sources/dav1d-1.2.0.zip",
+    "sha256": "8463d5c9110511768888ba492e26a1431fc5f2ad81173e3d21aa79e09f58c80d"
+  },
+  {
+    "name": "libxml2",
+    "repository": "https://github.com/GNOME/libxml2",
+    "revision": "v2.10.3",
+    "url": "https://codeload.github.com/GNOME/libxml2/zip/v2.10.3",
+    "file": "dependencies/native-sources/libxml2-v2.10.3.zip",
+    "sha256": "098b62c128e8a9c766fb1cd93902c939960b7a9263d7612588960e7b672d7064"
+  }
+]

@@ -1,0 +1,72 @@
+--- a/demux/demux_lavf.c
++++ b/demux/demux_lavf.c
+@@ -51,6 +51,7 @@
+ #include "stream/stream.h"
+ #include "demux.h"
+ #include "stheader.h"
++#include "disc_seek_index.h"
+ #include "options/m_config.h"
+ #include "options/m_option.h"
+ #include "options/path.h"
+@@ -80,6 +81,7 @@
+     bool allow_mimetype;
+     char *format;
+     char **avopts;
++    char *yingyu_disc_index;
+     bool hacks;
+     char *sub_cp;
+     int rtsp_transport;
+@@ -102,6 +104,7 @@
+          M_RANGE(1, AVPROBE_SCORE_MAX)},
+         {"demuxer-lavf-hacks", OPT_BOOL(hacks)},
+         {"demuxer-lavf-o", OPT_KEYVALUELIST(avopts)},
++        {"demuxer-lavf-yingyu-disc-index", OPT_STRING(yingyu_disc_index)},
+         {"sub-codepage", OPT_STRING(sub_cp)},
+         {"rtsp-transport", OPT_CHOICE(rtsp_transport,
+             {"lavf", 0},
+@@ -760,6 +763,8 @@
+ 
+         if ((sd = av_stream_get_side_data(st, AV_PKT_DATA_DOVI_CONF, NULL))) {
+             const AVDOVIDecoderConfigurationRecord *cfg = (void *) sd;
++            sh->codec->dv_profile = cfg->dv_profile;
++            sh->codec->dv_level = cfg->dv_level;
+             MP_VERBOSE(demuxer, "Found Dolby Vision config record: profile "
+                        "%d level %d\n", cfg->dv_profile, cfg->dv_level);
+             av_format_inject_global_side_data(avfc);
+@@ -1359,7 +1364,35 @@
+         }
+     }
+ 
+-    int r = av_seek_frame(priv->avfc, seek_stream, seek_pts_av, avsflags);
++    // CLPI access points are presentation-time locations, not DTS indices.
++    // Use a real byte landing before the target, then retain MPV's exact
++    // decode/discard. No timestamps, stream discovery, or track choices change.
++    int r = -1;
++    int64_t indexed_pos = -1;
++    if (!(flags & (SEEK_FORWARD | SEEK_FACTOR)) && !priv->any_ts_fixed &&
++        priv->linearize_ts <= 0 && priv->stream && priv->pb &&
++        !strcmp(priv->avif->name, "mpegts") &&
++        !(priv->avif_flags & AVFMT_NO_BYTE_SEEK)) {
++        int video_pid = -1, video_count = 0;
++        for (unsigned n = 0; n < priv->avfc->nb_streams; n++) {
++            AVStream *st = priv->avfc->streams[n];
++            if (st->codecpar->codec_type == AVMEDIA_TYPE_VIDEO) {
++                video_pid = st->id;
++                video_count++;
++            }
++        }
++        if (video_count == 1 && yd_index_offset(priv->opts->yingyu_disc_index,
++                priv->stream->url, video_pid, stream_get_size(priv->stream),
++                seek_pts, &indexed_pos)) {
++            r = av_seek_frame(priv->avfc, -1, indexed_pos, AVSEEK_FLAG_BYTE);
++            // FFmpeg n6.0's byte-seek path does not propagate avio_seek errors.
++            if (r >= 0 && avio_tell(priv->pb) != indexed_pos) r = -1;
++            if (r >= 0)
++                MP_VERBOSE(demuxer, "Yingyu CLPI indexed landing; exact decode retained.\n");
++        }
++    }
++    if (r < 0)
++        r = av_seek_frame(priv->avfc, seek_stream, seek_pts_av, avsflags);
+     if (r < 0 && (avsflags & AVSEEK_FLAG_BACKWARD)) {
+         // When seeking before the beginning of the file, and seeking fails,
+         // try again without the backwards flag to make it seek to the

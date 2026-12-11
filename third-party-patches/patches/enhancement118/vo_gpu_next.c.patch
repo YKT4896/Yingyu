@@ -1,0 +1,60 @@
+--- a/video/out/vo_gpu_next.c
++++ b/video/out/vo_gpu_next.c
+@@ -40,6 +40,7 @@
+ #include "gpu/hwdec.h"
+ #include "gpu/video.h"
+ #include "gpu/video_shaders.h"
++#include "gpu/yingyu_dolby_enhance.h"
+ #include "sub/osd.h"
+ #include "gpu_next/context.h"
+ 
+@@ -109,6 +110,7 @@
+ struct user_hook {
+     char *path;
+     const struct pl_hook *hook;
++    bool yingyu_owned;
+ };
+ 
+ struct user_lut {
+@@ -1514,7 +1516,9 @@
+         perf->peak = pass->peak;
+         perf->avg = pass->average;
+ 
+-        strncpy(mp->desc[i], pass->shader->description, sizeof(mp->desc[i]) - 1);
++        const char *desc = pass->shader->description;
++        const char *gain = strstr(desc, "Yingyu Dolby gain ");
++        strncpy(mp->desc[i], gain ? gain : desc, sizeof(mp->desc[i]) - 1);
+         mp->desc[i][sizeof(mp->desc[i]) - 1] = '\0';
+     }
+ }
+@@ -1661,8 +1665,10 @@
+         pl_tex_destroy(p->gpu, &p->osd_state.entries[i].tex);
+     for (int i = 0; i < p->num_sub_tex; i++)
+         pl_tex_destroy(p->gpu, &p->sub_tex[i]);
+-    for (int i = 0; i < p->num_user_hooks; i++)
+-        pl_mpv_user_shader_destroy(&p->user_hooks[i].hook);
++    for (int i = 0; i < p->num_user_hooks; i++) {
++        if (!p->user_hooks[i].yingyu_owned)
++            pl_mpv_user_shader_destroy(&p->user_hooks[i].hook);
++    }
+ 
+     if (vo->hwdec_devs) {
+         ra_hwdec_mapper_free(&p->hwdec_mapper);
+@@ -1890,13 +1896,15 @@
+     bstr shader = stream_read_file(fname, p, p->global, 1000000000); // 1GB
+     talloc_free(fname);
+ 
+-    const struct pl_hook *hook = NULL;
+-    if (shader.len)
++    const struct pl_hook *hook = yy_dolby_enhance_parse(p, shader);
++    bool yingyu_owned = hook != NULL;
++    if (!hook && shader.len)
+         hook = pl_mpv_user_shader_parse(p->gpu, shader.start, shader.len);
+ 
+     MP_TARRAY_APPEND(p, p->user_hooks, p->num_user_hooks, (struct user_hook) {
+         .path = talloc_strdup(p, path),
+         .hook = hook,
++        .yingyu_owned = yingyu_owned,
+     });
+ 
+     return hook;

@@ -1,0 +1,10 @@
+--- a/mpv/filters/f_decoder_wrapper.h
++++ b/mpv/filters/f_decoder_wrapper.h
+@@ -78,6 +78,7 @@
+     VDCTRL_GET_BFRAMES,
+     // framedrop mode: 0=none, 1=standard, 2=hrseek
+     VDCTRL_SET_FRAMEDROP,
++    VDCTRL_SET_COPY_SEEK_TARGET,
+     VDCTRL_CHECK_FORCED_EOF,
+ };
+ 

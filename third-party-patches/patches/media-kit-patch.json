@@ -1,0 +1,25 @@
+{
+  "upstream_version": "1.2.6",
+  "upstream_url": "https://pub.dev/api/archives/media_kit-1.2.6.tar.gz",
+  "upstream_archive_sha256": "ae9e79597500c7ad6083a3c7b7b7544ddabfceacce7ae5c9709b0ec16a5d6643",
+  "license": "MIT",
+  "patched_files": {
+  "lib/src/player/native/player/stub.dart": "46b76c06e167f16538e6bb427777e032761322fcac46dde302c0831ed4acc5c1",
+    "pubspec.yaml": "910d4b560262f334efa178fddc3386cee490510a4586b7003f64e73261fb2654",
+    "lib/src/models/media/media_native.dart": "5ec28904b28ac76ea37c3c8d8837d79760984ca63860e50bb2e0c4877231ac68",
+    "lib/src/player/native/player/real.dart": "e4a1574d533ad40f2201499e7ecfa563d0233e3aece7b5999191ace6fcd0f60c",
+    "lib/src/player/native/utils/letterbox.dart": "8c8d65b5e19e08b21267c447f4a79638c78a39ad56a4ae22db44e931093d8802",
+    "lib/src/player/native/core/initializer_native_callable.dart": "480c6368d8eef0678004de71aaae388228695da4f6ddc62e13f14033d7a30801"
+  },
+  "sdk_constraint": ">=3.10.0 <4.0.0; aligns with upstream web API usage; app uses Dart 3.12.2",
+  "lifecycle_patch": "0.1.2: copy END_FILE / SEEK / VIDEO_RECONFIG / PLAYBACK_RESTART to a native lifecycle stream; preserve all upstream commands, errors and URL logic.",
+  "native_disc_open_patch": "0.6.9: current-session, grammar-validated generated native disc EDL uses loadfile instead of temporary loadlist; no global unsafe playlist setting; other paths preserved.",
+  "dolby_preloaded_078": "Read current demuxer Dolby profile before decoder initialization; always release hook; release Surface output lock before awaiting seek.",
+  "phone_letterbox_088": "On-demand local in-memory unscaled frame bounds only; no file, HTTP, media reopen, or forced decoder switch; retain full image on unknown.",
+  "hdr_recovery101": "Acknowledged HDR output IO and bounded event batches; restore selected video and confirm actual configured frames after rejected HDR. Existing Dolby transaction and source colors retained.",
+  "hdr_refill103": "HDR-only acknowledged absolute exact decoder refill at the saved current position; pending user/media commands supersede the refresh; bounded parallel actual-frame validation. No media reopen or decoder selection change.",
+  "runtime_property105": "Runtime initialized property IO uses the existing bounded asynchronous native replies, keeping the UI isolate responsive under a busy MPV dispatch lock. Explicit initialization/hook IO retains the prior event-pump contract.",
+  "dual_text132": "Separate primary and secondary text lanes; preserve secondary cue across primary track changes.",
+  "phone_letterbox150": "Phone optional band detection queries three CPU sample integers from the pinned decoder frame; no screenshot-raw, GPU renderer reinitialization, frame bytes, HTTP, pixel mutation or decoder change. Unsupported inputs keep the full picture.",
+  "stability206": "Release private command/property allocations and request records on synchronous, rejected and exceptional paths; retain real reply waiting and existing error behavior. Size command vector for arguments plus null sentinel."
+}

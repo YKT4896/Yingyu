@@ -1,0 +1,109 @@
+--- a/libavcodec/mediacodecdec.c
++++ b/libavcodec/mediacodecdec.c
+@@ -43,6 +43,7 @@
+ #include "jni.h"
+ #include "mediacodec_wrapper.h"
+ #include "mediacodecdec_common.h"
++#include "mediacodec_dovi.h"
+ 
+ typedef struct MediaCodecH264DecContext {
+ 
+@@ -56,12 +57,17 @@
+     int amlogic_mpeg2_api23_workaround;
+ 
+     int use_ndk_codec;
++    int yy_dovi_mapping;
++    int yy_dovi_raw;
++    int yy_disc_pts;
++    YYDoviQueue yy_dovi;
+ } MediaCodecH264DecContext;
+ 
+ static av_cold int mediacodec_decode_close(AVCodecContext *avctx)
+ {
+     MediaCodecH264DecContext *s = avctx->priv_data;
+ 
++    yy_dovi_clear(&s->yy_dovi, 1);
+     ff_mediacodec_dec_close(avctx, s->ctx);
+     s->ctx = NULL;
+ 
+@@ -313,6 +319,12 @@
+     FFAMediaFormat *format = NULL;
+     MediaCodecH264DecContext *s = avctx->priv_data;
+ 
++    if (s->yy_dovi_mapping && avctx->codec_id == AV_CODEC_ID_HEVC &&
++        !s->yy_dovi_raw) {
++        av_log(avctx, AV_LOG_VERBOSE, "Dolby mapping requires raw GPU output\n");
++        return AVERROR(ENOSYS);
++    }
++
+     if (s->use_ndk_codec < 0)
+         s->use_ndk_codec = !av_jni_get_java_vm(avctx);
+ 
+@@ -402,6 +414,7 @@
+         goto done;
+     }
+ 
++    s->ctx->yy_disc_pts = s->yy_disc_pts && !s->yy_dovi_mapping;
+     s->ctx->delay_flush = s->delay_flush;
+     s->ctx->use_ndk_codec = s->use_ndk_codec;
+ 
+@@ -440,7 +453,7 @@
+     return ret;
+ }
+ 
+-static int mediacodec_receive_frame(AVCodecContext *avctx, AVFrame *frame)
++static int mediacodec_receive_frame_internal(AVCodecContext *avctx, AVFrame *frame)
+ {
+     MediaCodecH264DecContext *s = avctx->priv_data;
+     int ret;
+@@ -518,17 +531,37 @@
+         } else if (ret < 0) {
+             return ret;
+         }
++        if (s->yy_dovi_mapping && avctx->codec_id == AV_CODEC_ID_HEVC) {
++            ret = yy_dovi_submit(&s->yy_dovi, avctx, &s->buffered_pkt);
++            if (ret < 0)
++                return ret;
++        }
+     }
+ 
+     return AVERROR(EAGAIN);
+ }
+ 
++static int mediacodec_receive_frame(AVCodecContext *avctx, AVFrame *frame)
++{
++    MediaCodecH264DecContext *s = avctx->priv_data;
++    int ret = mediacodec_receive_frame_internal(avctx, frame);
++    if (ret >= 0 && s->yy_dovi_mapping && avctx->codec_id == AV_CODEC_ID_HEVC) {
++        ret = yy_dovi_output(&s->yy_dovi, frame, s->ctx->yy_output_pts_us);
++        if (ret < 0) {
++            av_log(avctx, AV_LOG_ERROR, "Dolby output metadata pairing failed\n");
++            av_frame_unref(frame);
++        }
++    }
++    return ret;
++}
++
+ static void mediacodec_decode_flush(AVCodecContext *avctx)
+ {
+     MediaCodecH264DecContext *s = avctx->priv_data;
+ 
+     av_packet_unref(&s->buffered_pkt);
+ 
++    yy_dovi_clear(&s->yy_dovi, 0);
+     ff_mediacodec_dec_flush(avctx, s->ctx);
+ }
+ 
+@@ -548,6 +581,12 @@
+ #define OFFSET(x) offsetof(MediaCodecH264DecContext, x)
+ #define VD AV_OPT_FLAG_VIDEO_PARAM | AV_OPT_FLAG_DECODING_PARAM
+ static const AVOption ff_mediacodec_vdec_options[] = {
++    { "yingyu_dovi_mapping", "Preserve per-frame Dolby metadata for the selected Dolby renderer",
++      OFFSET(yy_dovi_mapping), AV_OPT_TYPE_BOOL, {.i64 = 0}, 0, 1, VD },
++    { "yingyu_dovi_raw", "Raw Dolby hardware mapping capability supplied by the active video output",
++      OFFSET(yy_dovi_raw), AV_OPT_TYPE_BOOL, {.i64 = 0}, 0, 1, VD },
++    { "yingyu_disc_pts", "Preserve original timestamps through MediaCodec-copy transport",
++      OFFSET(yy_disc_pts), AV_OPT_TYPE_BOOL, {.i64 = 0}, 0, 1, VD },
+     { "delay_flush", "Delay flush until hw output buffers are returned to the decoder",
+                      OFFSET(delay_flush), AV_OPT_TYPE_BOOL, {.i64 = 0}, 0, 1, VD },
+     { "ndk_codec", "Use MediaCodec from NDK",

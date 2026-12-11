@@ -1,0 +1,53 @@
+--- a/demux/demux_mkv.c
++++ b/demux/demux_mkv.c
+@@ -98,6 +98,7 @@
+     char *name;
+     struct sh_stream *stream;
+ 
++    struct AVDOVIDecoderConfigurationRecord *dovi_config;
+     char *codec_id;
+     char *language;
+ 
+@@ -691,8 +692,11 @@
+  * \brief free any data associated with given track
+  * \param track track of which to free data
+  */
++#include "mkv_dovi_config.h"
++
+ static void demux_mkv_free_trackentry(mkv_track_t *track)
+ {
++    av_free(track->dovi_config);
+     talloc_free(track->parser_tmp);
+     talloc_free(track);
+ }
+@@ -793,6 +797,10 @@
+ 
+     if (entry->n_content_encodings)
+         parse_trackencodings(demuxer, track, &entry->content_encodings);
++
++    if (entry->n_block_addition_mapping)
++        parse_block_addition_mapping(demuxer, track, entry->block_addition_mapping,
++                                     entry->n_block_addition_mapping);
+ 
+     if (entry->n_codec_delay)
+         track->codec_delay = entry->codec_delay / 1e9;
+@@ -1414,6 +1422,10 @@
+     struct sh_stream *sh = demux_alloc_sh_stream(STREAM_VIDEO);
+     init_track(demuxer, track, sh);
+     struct mp_codec_params *sh_v = sh->codec;
++    if (track->dovi_config) {
++        sh_v->dv_profile = track->dovi_config->dv_profile;
++        sh_v->dv_level = track->dovi_config->dv_level;
++    }
+ 
+     sh_v->bits_per_coded_sample = 24;
+ 
+@@ -2523,6 +2535,8 @@
+ {
+     struct sh_stream *stream = track->stream;
+ 
++    yingyu_mkv_dovi_packet(track, dp);
++
+     if (stream->type == STREAM_AUDIO && handle_realaudio(demuxer, track, dp))
+         return;
+ 

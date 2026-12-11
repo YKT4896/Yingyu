@@ -1,0 +1,19 @@
+--- a/ffmpeg/libavcodec/mediacodecdec.c
++++ b/ffmpeg/libavcodec/mediacodecdec.c
+@@ -253,6 +253,8 @@
+ 
+         avctx->profile = sps->ptl.general_ptl.profile_idc;
+         avctx->level   = sps->ptl.general_ptl.level_idc;
++        if (sps->bit_depth == sps->bit_depth_chroma && sps->chroma_format_idc == 1)
++            avctx->bits_per_raw_sample = sps->bit_depth;
+ 
+         if ((ret = h2645_ps_to_nalu(vps->data, vps->data_size, &vps_data, &vps_data_size)) < 0 ||
+             (ret = h2645_ps_to_nalu(sps->data, sps->data_size, &sps_data, &sps_data_size)) < 0 ||
+@@ -415,6 +417,7 @@
+     }
+ 
+     s->ctx->yy_disc_pts = s->yy_disc_pts && !s->yy_dovi_mapping;
++    s->ctx->yy_p010_requested = !s->yy_dovi_mapping && avctx->bits_per_raw_sample == 10;
+     s->ctx->delay_flush = s->delay_flush;
+     s->ctx->use_ndk_codec = s->use_ndk_codec;
+ 

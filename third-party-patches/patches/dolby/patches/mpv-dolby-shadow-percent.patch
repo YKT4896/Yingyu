@@ -1,0 +1,97 @@
+--- a/video/out/gpu/yingyu_dolby_enhance.h
++++ b/video/out/gpu/yingyu_dolby_enhance.h
+@@ -13,6 +13,7 @@
+     char *header;
+     char *description;
+     char hash[65];
++    float shadow_gain;
+ };
+ 
+ static struct pl_hook_res yy_dolby_enhance_run(void *priv,
+@@ -31,6 +32,11 @@
+         .color = params->color,
+         .components = params->components,
+     };
++    const struct pl_shader_var shadow_gain = {
++        .var = pl_var_float("yy_shadow_gain"),
++        .data = &p->shadow_gain,
++        .dynamic = true,
++    };
+     result.failed = !params->sh || params->stage != PL_HOOK_OUTPUT ||
+         !pl_shader_custom(params->sh, &(struct pl_custom_shader) {
+             .input = PL_SHADER_SIG_COLOR,
+@@ -41,6 +47,8 @@
+                   "color = yy_pointwise(color); color.a = yy_alpha;\n"
+                 : "color = yy_pointwise(color);\n",
+             .description = p->description,
++            .variables = &shadow_gain,
++            .num_variables = p->shadow_gain > 0.0f,
+         });
+     return result;
+ }
+@@ -62,10 +70,30 @@
+                                                   struct bstr shader)
+ {
+     struct bstr body = shader;
+-    if (body.len > 4096 ||
+-        !bstr_eatstart0(&body, "//!HOOK OUTPUT\n//!BIND HOOKED\n") ||
+-        !bstr_eatstart0(&body, "//!DESC Yingyu Dolby enhancement v1\n"))
++    if (body.len > 4096)
+         return NULL;
++
++    // V2 carries one bounded integer followed by an existing allowlisted body.
++    // It has no mpv user-hook directives, so an unrecognized V2 cannot render
++    // through the generic hook parser.
++    int percent = 0;
++    if (bstr_eatstart0(&body, "// Yingyu Dolby shadow v2:")) {
++        struct bstr strength;
++        if (!bstr_split_tok(body, "\n", &strength, &body) ||
++            strength.len < 1 || strength.len > 3)
++            return NULL;
++        for (int i = 0; i < strength.len; i++) {
++            int digit = strength.start[i] - '0';
++            if (digit < 0 || digit > 9)
++                return NULL;
++            percent = percent * 10 + digit;
++        }
++        if (percent < 1 || percent > 100)
++            return NULL;
++    } else if (!bstr_eatstart0(&body, "//!HOOK OUTPUT\n//!BIND HOOKED\n") ||
++               !bstr_eatstart0(&body, "//!DESC Yingyu Dolby enhancement v1\n")) {
++        return NULL;
++    }
+     unsigned char hash[32];
+     if (!yy_enhance_hash(body, hash)) return NULL;
+     bool known = false;
+@@ -80,10 +108,29 @@
+             &prefix, &rest))
+         return NULL;
+     if (!yy_enhance_hash(shader, hash)) return NULL;
++    struct bstr before_gain = bstr0(""), after_gain = rest;
++    const char *gain_code = "";
++    float gain = 0.0f;
++    if (percent) {
++        // Only replace the coefficient in the 0.25-strength reference body.
++        // Keep that body's transfer, highlight cutoff, and global gain.
++        if (bstr_split_tok(rest, "1.0 + 0.80 * weight * weight",
++                           &before_gain, &after_gain)) {
++            gain_code = "1.0 + yy_shadow_gain * weight * weight";
++            gain = percent * (2.4f / 100.0f);
++        } else if (bstr_split_tok(rest, "(1.0 + 1.60) / (1.0 + 1.60 * clamp",
++                                  &before_gain, &after_gain)) {
++            gain_code = "(1.0 + yy_shadow_gain) / (1.0 + yy_shadow_gain * clamp";
++            gain = percent * (4.8f / 100.0f);
++        } else {
++            return NULL;
++        }
++    }
+     struct yy_dolby_enhance *p = talloc_zero(parent, struct yy_dolby_enhance);
++    p->shadow_gain = gain;
+     p->header = talloc_asprintf(p,
+-        "%.*svec4 yy_pointwise(vec4 original) {\n%.*s",
+-        BSTR_P(prefix), BSTR_P(rest));
++        "%.*svec4 yy_pointwise(vec4 original) {\n%.*s%s%.*s",
++        BSTR_P(prefix), BSTR_P(before_gain), gain_code, BSTR_P(after_gain));
+     for (int i = 0; i < 32; i++)
+         snprintf(p->hash + 2*i, 3, "%02x", hash[i]);
+     p->description = talloc_asprintf(p, "Yingyu Dolby gain %s", p->hash);

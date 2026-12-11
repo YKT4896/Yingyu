@@ -1,0 +1,121 @@
+--- a/video/out/vo_gpu_next.c
++++ b/video/out/vo_gpu_next.c
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include <pthread.h>
++#include <libavcodec/mediacodec.h>
+ #include <libplacebo/colorspace.h>
+ #include <libplacebo/renderer.h>
+ #include <libplacebo/shaders/lut.h>
+@@ -158,6 +159,8 @@
+     bool is_interpolated;
+     bool want_reset;
+     bool frame_pending;
++    bool yy_skip_flip, yy_stale_logged;
++    uint64_t yy_stale_id;
+     bool paused;
+ 
+     pl_options pars;
+@@ -381,8 +384,11 @@
+     struct vo *vo;
+     struct osd_state subs;
+     uint64_t osd_sync;
++    uint64_t yy_frame_id;
+     struct ra_hwdec *hwdec;
+ };
++
++#include "vo_dovi_epoch.h"
+ 
+ static int plane_data_from_imgfmt(struct pl_plane_data out_data[4],
+                                   struct pl_bit_encoding *out_bits,
+@@ -574,6 +580,7 @@
+         struct pl_opengl_wrap_params par = {
+             .width = ratex->params.w,
+             .height = ratex->params.h,
++            .external_yuv = p->hwdec_mapper->src_params.yingyu_dovi_raw,
+         };
+ 
+         ra_gl_get_format(ratex->params.format, &par.iformat,
+@@ -611,10 +618,18 @@
+     if (!hwdec_reconfig(p, fp->hwdec, &mpi->params))
+         return false;
+ 
++    if (yy_dovi_mark_obsolete(fp->vo, mpi, fp->yy_frame_id))
++        return false;
+     if (ra_hwdec_mapper_map(p->hwdec_mapper, mpi) < 0) {
++        // The decoder may flush after the first draw/acquire check. Only a
++        // proven serial change turns this into an obsolete-frame discard.
++        if (yy_dovi_mark_obsolete(fp->vo, mpi, fp->yy_frame_id))
++            return false;
+         MP_ERR(p, "Mapping hardware decoded surface failed.\n");
+         return false;
+     }
++    if (yy_dovi_mark_obsolete(fp->vo, mpi, fp->yy_frame_id))
++        return false;
+ 
+     for (int n = 0; n < frame->num_planes; n++) {
+         if (!(frame->planes[n].texture = hwdec_get_tex(p, n)))
+@@ -751,6 +766,19 @@
+             }
+         }
+ 
++    }
++
++    if (fp->hwdec && mpi->params.yingyu_dovi_raw) {
++        // GL_EXT_YUV_target returns normalized source Y, Cb, Cr in RGB slots.
++        // They must never be interpreted as an already converted RGB frame.
++        frame->num_planes = 1;
++        frame->planes[0].components = 3;
++        frame->planes[0].component_mapping[0] = 0;
++        frame->planes[0].component_mapping[1] = 1;
++        frame->planes[0].component_mapping[2] = 2;
++        frame->repr.bits.sample_depth = 10;
++        frame->repr.bits.color_depth = 10;
++        frame->repr.levels = mp_levels_to_pl(mpi->params.color.levels);
+     }
+ 
+     // Update chroma location, must be done after initializing planes
+@@ -961,6 +989,10 @@
+     struct priv *p = vo->priv;
+     pl_options pars = p->pars;
+     pl_gpu gpu = p->gpu;
++    // A seek flush invalidates codec buffer indices before the first new VO
++    // frame arrives. Never remap those old frames or swap an undrawn buffer.
++    if (yy_dovi_skip_draw(vo, frame))
++        return;
+     update_options(vo);
+ 
+     struct pl_render_params params = pars->params;
+@@ -990,6 +1022,7 @@
+         struct frame_priv *fp = talloc_zero(mpi, struct frame_priv);
+         mpi->priv = fp;
+         fp->vo = vo;
++        fp->yy_frame_id = id;
+ 
+         pl_queue_push(p->queue, &(struct pl_source_frame) {
+             .pts = mpi->pts,
+@@ -1148,8 +1181,12 @@
+     // fall through
+ 
+ done:
+-    if (!valid) // clear with purple to indicate error
+-        pl_tex_clear(gpu, swframe.fbo, (float[4]){ 0.5, 0.0, 1.0, 1.0 });
++    if (yy_dovi_finish_obsolete_draw(vo))
++        return;
++    // Keep the real render error above. A failed frame has no valid
++    // colors; use neutral black instead of a purple diagnostic picture.
++    if (!valid)
++        pl_tex_clear(gpu, swframe.fbo, (float[4]){ 0.0, 0.0, 0.0, 1.0 });
+ 
+     pl_gpu_flush(gpu);
+     p->frame_pending = true;
+@@ -1158,6 +1195,8 @@
+ static void flip_page(struct vo *vo)
+ {
+     struct priv *p = vo->priv;
++    if (yy_dovi_skip_flip(p))
++        return;
+     struct ra_swapchain *sw = p->ra_ctx->swapchain;
+ 
+     if (p->frame_pending) {

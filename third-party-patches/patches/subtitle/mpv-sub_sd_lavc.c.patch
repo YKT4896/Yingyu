@@ -1,0 +1,78 @@
+--- a/sub/sd_lavc.c
++++ b/sub/sd_lavc.c
+@@ -398,6 +398,47 @@
+     return current;
+ }
+ 
++/* Optional screen-space translation for lower dialogue image subtitles.
++ * Keep glyph scale and each part's relative geometry; do not stretch the
++ * subtitle canvas or move top titles. LGPL-2.1+, used by pinned sd_lavc.c. */
++static bool yingyu_dialogue_part(const struct sub_bitmap *part, int screen_h)
++{
++    return part->dw > 0 && part->dh > 0 && part->dh < screen_h &&
++           part->y >= screen_h / 2;
++}
++
++static void yingyu_subtitle_screen_position(struct sub_bitmaps *bitmaps,
++                                           struct mp_osd_res screen,
++                                           float native_position)
++{
++    if (!bitmaps || !bitmaps->parts || bitmaps->num_parts <= 0 ||
++        bitmaps->num_parts > 4096 || screen.w <= 0 || screen.h <= 0 ||
++        screen.w > 16384 || screen.h > 16384 ||
++        !isfinite(native_position) || native_position < 0 || native_position > 100)
++        return;
++    int64_t top = INT64_MAX, bottom = INT64_MIN;
++    for (int i = 0; i < bitmaps->num_parts; i++) {
++        const struct sub_bitmap *part = &bitmaps->parts[i];
++        if (yingyu_dialogue_part(part, screen.h)) {
++            top = MPMIN(top, (int64_t)part->y);
++            bottom = MPMAX(bottom, (int64_t)part->y + part->dh);
++        }
++    }
++    if (top == INT64_MAX) return;
++    const int margin = MPMAX(2, screen.h / 40);
++    const int64_t height = bottom - top;
++    const int64_t travel = (int64_t)screen.h - 2 * margin - height;
++    // An oversized composition is not silently cropped or rescaled.
++    if (height <= 0 || travel < 0) return;
++    const int64_t target = margin + llround(travel * native_position / 100.0);
++    const int64_t offset = target - top;
++    for (int i = 0; i < bitmaps->num_parts; i++) {
++        struct sub_bitmap *part = &bitmaps->parts[i];
++        if (yingyu_dialogue_part(part, screen.h))
++            part->y = (int)((int64_t)part->y + offset);
++    }
++}
++
+ static struct sub_bitmaps *get_bitmaps(struct sd *sd, struct mp_osd_res d,
+                                        int format, double pts)
+ {
+@@ -437,7 +478,7 @@
+     }
+     if (priv->avctx->codec_id == AV_CODEC_ID_HDMV_PGS_SUBTITLE)
+         video_par = -1;
+-    if (opts->stretch_image_subs)
++    if (opts->stretch_image_subs && !opts->yingyu_sub_screen)
+         d.ml = d.mr = d.mt = d.mb = 0;
+     int w = priv->avctx->width;
+     int h = priv->avctx->height;
+@@ -450,7 +491,7 @@
+         h = MPMAX(priv->video_params.h, current->src_h);
+     }
+ 
+-    if (opts->sub_pos != 100.0f && opts->ass_style_override) {
++    if (!opts->yingyu_sub_screen && opts->sub_pos != 100.0f && opts->ass_style_override) {
+         float offset = (100.0f - opts->sub_pos) / 100.0f * h;
+ 
+         for (int n = 0; n < res->num_parts; n++) {
+@@ -483,6 +524,9 @@
+             sub->dh += sub->dh * shit * 2;
+         }
+     }
++
++    if (opts->yingyu_sub_screen)
++        yingyu_subtitle_screen_position(res, d, opts->sub_pos);
+ 
+     if (priv->prevret_num != res->num_parts)
+         res->change_id++;

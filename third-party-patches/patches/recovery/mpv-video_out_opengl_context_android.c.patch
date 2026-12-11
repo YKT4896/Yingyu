@@ -1,0 +1,69 @@
+--- a/video/out/opengl/context_android.c
++++ b/video/out/opengl/context_android.c
+@@ -267,41 +267,50 @@
+     const EGLint space = pq ? EGL_GL_COLORSPACE_BT2020_PQ_EXT
+                             : EGL_GL_COLORSPACE_BT2020_HLG_EXT;
+     const int32_t dataspace = pq ? ADATASPACE_BT2020_PQ : ADATASPACE_BT2020_HLG;
++    const char *step = "window-token";
+     hdr->window = yingyu_hdr_acquire(ctx->vo->opts->WinID);
+     if (!hdr->window)
+         goto fail;
++    step = "egl-display";
+     p->egl_display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
+     if (!eglInitialize(p->egl_display, NULL, NULL))
+         goto fail;
++    step = "egl-extensions";
+     const char *extensions = eglQueryString(p->egl_display, EGL_EXTENSIONS);
+     if (!yingyu_egl_extension(extensions, "EGL_KHR_gl_colorspace") ||
+         !yingyu_egl_extension(extensions, pq ? "EGL_EXT_gl_colorspace_bt2020_pq"
+                                             : "EGL_EXT_gl_colorspace_bt2020_hlg"))
+         goto fail;
++    step = "rgb10-context";
+     EGLConfig config;
+     struct mpegl_cb cb = {.refine_config = yingyu_hdr_config, .user_data = p};
+     if (!mpegl_create_context_cb(ctx, p->egl_display, cb,
+                                 &p->egl_context, &config))
+         goto fail;
+     ANativeWindow *window = hdr->window;
++    step = "buffer-format";
+     EGLint format = 0;
+     if (!eglGetConfigAttrib(p->egl_display, config, EGL_NATIVE_VISUAL_ID, &format) ||
+         format <= 0 || ANativeWindow_setBuffersGeometry(window, 0, 0, format))
+         goto fail;
+     /* Resolve API28 symbols dynamically; the shared library keeps its existing
+      * API21 ABI. A missing symbol is an unavailable candidate, never SDR PQ. */
++    step = "dataspace-api";
+     int32_t (*set_space)(ANativeWindow *, int32_t) =
+         dlsym(RTLD_DEFAULT, "ANativeWindow_setBuffersDataSpace");
+     int32_t (*get_space)(ANativeWindow *) =
+         dlsym(RTLD_DEFAULT, "ANativeWindow_getBuffersDataSpace");
++    step = "dataspace-contract";
+     if (!set_space || !get_space || set_space(window, dataspace) ||
+         get_space(window) != dataspace)
+         goto fail;
++    step = "egl-window";
+     const EGLint attributes[] = {EGL_GL_COLORSPACE_KHR, space, EGL_NONE};
+     p->egl_surface = eglCreateWindowSurface(p->egl_display, config,
+                                             (EGLNativeWindowType)window, attributes);
+     if (p->egl_surface == EGL_NO_SURFACE)
+         goto fail;
++    step = "egl-colorspace-current";
+     EGLint actual = 0;
+     if (!eglQuerySurface(p->egl_display, p->egl_surface, EGL_GL_COLORSPACE_KHR, &actual) ||
+         actual != space ||
+@@ -309,13 +318,14 @@
+         goto fail;
+     mpegl_load_functions(&p->gl, ctx->log);
+     struct ra_gl_ctx_params params = {.swap_buffers = android_swap_buffers};
++    step = "renderer";
+     if (!ra_gl_ctx_init(ctx, &p->gl, params))
+         goto fail;
+     MP_INFO(ctx, "Yingyu native HDR surface established: %s, RGB10A2, BT2020.\n",
+             pq ? "PQ" : "HLG");
+     return true;
+ fail:
+-    MP_ERR(ctx, "Yingyu native HDR surface negotiation failed.\n");
++    MP_ERR(ctx, "Yingyu native HDR rejected: stage=%s; egl=%x.\n", step, eglGetError());
+     yingyu_hdr_uninit(ctx);
+     return false;
+ }

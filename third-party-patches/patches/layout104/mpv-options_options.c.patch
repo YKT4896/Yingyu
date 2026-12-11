@@ -1,0 +1,18 @@
+--- a/options/options.c
++++ b/options/options.c
+@@ -290,6 +290,7 @@
+         {"stretch-image-subs-to-screen", OPT_BOOL(stretch_image_subs)},
+         {"yingyu-subtitle-screen-position", OPT_BOOL(yingyu_sub_screen)},
+         {"yingyu-subtitle-below-picture", OPT_BOOL(yingyu_sub_below_picture)},
++        {"yingyu-subtitle-layout", OPT_FLOAT(yingyu_sub_layout), M_RANGE(-3.0, 100.0)},
+         {"image-subs-video-resolution", OPT_BOOL(image_subs_video_res)},
+         {"sub-fix-timing", OPT_BOOL(sub_fix_timing)},
+         {"sub-pos", OPT_FLOAT(sub_pos), M_RANGE(0.0, 150.0)},
+@@ -331,6 +332,7 @@
+         .sub_visibility = true,
+         .sec_sub_visibility = true,
+         .sub_pos = 100,
++        .yingyu_sub_layout = -3,
+         .sub_speed = 1.0,
+         .ass_enabled = true,
+         .sub_scale_by_window = true,

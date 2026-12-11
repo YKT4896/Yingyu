@@ -1,0 +1,16 @@
+--- a/mpv/video/out/gpu/yingyu_dolby_enhance.h
++++ b/mpv/video/out/gpu/yingyu_dolby_enhance.h
+@@ -18,8 +18,12 @@
+                                             const struct pl_hook_params *params)
+ {
+     struct yy_dolby_enhance *p = priv;
++    // Modify the existing shader in place. Returning COLOR re-exports its
++    // optional (possibly zero/free-sampling) dimensions as a new image. The
++    // pinned renderer then rejects it as a resize and permanently disables
++    // this signature. NONE keeps its original image/crop/dimensions intact.
+     struct pl_hook_res result = {
+-        .output = PL_HOOK_SIG_COLOR,
++        .output = PL_HOOK_SIG_NONE,
+         .sh = params->sh,
+         .rect = params->rect,
+         .repr = params->repr,

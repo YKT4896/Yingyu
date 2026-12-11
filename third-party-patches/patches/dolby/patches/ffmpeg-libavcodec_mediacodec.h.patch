@@ -1,0 +1,17 @@
+--- a/libavcodec/mediacodec.h
++++ b/libavcodec/mediacodec.h
+@@ -85,6 +85,14 @@
+  */
+ int av_mediacodec_release_buffer(AVMediaCodecBuffer *buffer, int render);
+ 
++/* Private pinned-stack extension: read the codec timestamp before rendering.
++ * Used only for exact matching with Android AImage timestamps. */
++int av_mediacodec_yingyu_buffer_pts(AVMediaCodecBuffer *buffer, int64_t *pts_us);
++
++/* Read-only generation check. 1=current (including an already rendered
++ * buffer), 0=invalidated by flush, negative=unknown/invalid buffer. */
++int av_mediacodec_yingyu_buffer_current(AVMediaCodecBuffer *buffer);
++
+ /**
+  * Release a MediaCodec buffer and render it at the given time to the surface
+  * that is associated with the decoder. The timestamp must be within one second

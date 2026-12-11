@@ -1,0 +1,13 @@
+--- a/mpv/video/out/vo_gpu_next.c
++++ b/mpv/video/out/vo_gpu_next.c
+@@ -1528,6 +1528,10 @@
+         resize(vo);
+         return VO_TRUE;
+     case VOCTRL_SET_EQUALIZER:
++        // Repaint this same frame while paused; an equalizer update must
++        // neither wait for interpolation nor change the playback state.
++        vo->want_redraw = true;
++        return VO_TRUE;
+     case VOCTRL_PAUSE:
+         p->paused = true;
+         if (p->is_interpolated)

@@ -1,0 +1,36 @@
+{
+  "gradle": {
+    "file": "gradle-8.13-bin.zip",
+    "url": "https://downloads.gradle.org/distributions/gradle-8.13-bin.zip",
+    "sha256": "20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78",
+    "bytes": 136983045
+  },
+  "cmake": {
+    "file": "cmake-3.22.1-windows.zip",
+    "url": "https://dl.google.com/android/repository/cmake-3.22.1-windows.zip",
+    "sha256": "c9a9d568452a20cf27d703cb21ef9529dd67bda6be048c4d4b884acb3ac3a2b8",
+    "bytes": 16116742
+  },
+  "native": [
+    {
+      "file": "dependencies/libmpv-v1.1.8/full-arm64-v8a.jar",
+      "url": "https://github.com/media-kit/libmpv-android-video-build/releases/download/v1.1.8/full-arm64-v8a.jar",
+      "sha256": "031aa9e76de6e0dea733d382252636f6237ded0aef797a561e6fc8b85c4f3ff1",
+      "bytes": 7835465
+    },
+    {
+      "file": "dependencies/libmpv-v1.1.8/full-armeabi-v7a.jar",
+      "url": "https://github.com/media-kit/libmpv-android-video-build/releases/download/v1.1.8/full-armeabi-v7a.jar",
+      "sha256": "e4875bb02d58f643950a5e0ac2d4862336fd7c0b47d65455cbc7a5ba41cfe522",
+      "bytes": 7553487
+    },
+    {
+      "file": "dependencies/libmpv-v1.1.8/full-x86_64.jar",
+      "url": "https://github.com/media-kit/libmpv-android-video-build/releases/download/v1.1.8/full-x86_64.jar",
+      "sha256": "ebb01a3b48c81ce78e5b7f44f89f68e30aaed169e54f7baa100e03830d4ed96f",
+      "bytes": 8668669
+    }
+  ],
+  "release": "https://github.com/media-kit/libmpv-android-video-build/releases/tag/v1.1.8",
+  "source": "https://github.com/media-kit/libmpv-android-video-build/tree/v1.1.8"
+}

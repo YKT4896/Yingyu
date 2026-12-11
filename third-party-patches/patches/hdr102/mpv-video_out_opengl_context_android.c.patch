@@ -1,0 +1,69 @@
+--- a/video/out/opengl/context_android.c
++++ b/video/out/opengl/context_android.c
+@@ -259,6 +259,44 @@
+     return -1;
+ }
+ 
++#include <android/hardware_buffer.h>
++
++/* The API28 dataspace functions belong to the public libnativewindow library.
++ * RTLD_DEFAULT is not a contract for visibility from a locally loaded MPV.
++ * Keep the API21 ABI: old devices can reject this optional output without an
++ * unresolved import. Each caller owns a short-lived handle and window ref. */
++static int yingyu_hdr_dataspace(ANativeWindow *window, int32_t dataspace)
++{
++    void *library = dlopen("libnativewindow.so", RTLD_NOW | RTLD_LOCAL);
++    if (!library)
++        return 1;
++    int32_t (*set_space)(ANativeWindow *, int32_t) =
++        dlsym(library, "ANativeWindow_setBuffersDataSpace");
++    int32_t (*get_space)(ANativeWindow *) =
++        dlsym(library, "ANativeWindow_getBuffersDataSpace");
++    int result = !set_space || !get_space ? 2
++               : set_space(window, dataspace) ? 3
++               : get_space(window) != dataspace ? 4 : 0;
++    dlclose(library);
++    return result;
++}
++
++JNIEXPORT jint JNICALL Java_com_yingyu_player_NativeHdrBridge_checkDataSpace(
++    JNIEnv *env, jclass cls, jlong token, jint transfer)
++{
++    if (transfer != 1 && transfer != 2)
++        return 6;
++    ANativeWindow *window = yingyu_hdr_acquire(token);
++    if (!window)
++        return 5;
++    int result = ANativeWindow_setBuffersGeometry(window, 0, 0,
++                                      AHARDWAREBUFFER_FORMAT_R10G10B10A2_UNORM)
++               ? 7 : yingyu_hdr_dataspace(window, transfer == 1
++                                      ? ADATASPACE_BT2020_PQ : ADATASPACE_BT2020_HLG);
++    ANativeWindow_release(window);
++    return result;
++}
++
+ static bool yingyu_hdr_init(struct ra_ctx *ctx)
+ {
+     struct yingyu_hdr_priv *hdr = ctx->priv = talloc_zero(ctx, struct yingyu_hdr_priv);
+@@ -293,16 +331,11 @@
+     if (!eglGetConfigAttrib(p->egl_display, config, EGL_NATIVE_VISUAL_ID, &format) ||
+         format <= 0 || ANativeWindow_setBuffersGeometry(window, 0, 0, format))
+         goto fail;
+-    /* Resolve API28 symbols dynamically; the shared library keeps its existing
+-     * API21 ABI. A missing symbol is an unavailable candidate, never SDR PQ. */
+-    step = "dataspace-api";
+-    int32_t (*set_space)(ANativeWindow *, int32_t) =
+-        dlsym(RTLD_DEFAULT, "ANativeWindow_setBuffersDataSpace");
+-    int32_t (*get_space)(ANativeWindow *) =
+-        dlsym(RTLD_DEFAULT, "ANativeWindow_getBuffersDataSpace");
+-    step = "dataspace-contract";
+-    if (!set_space || !get_space || set_space(window, dataspace) ||
+-        get_space(window) != dataspace)
++    int contract = yingyu_hdr_dataspace(window, dataspace);
++    step = contract == 1 ? "dataspace-library"
++           : contract == 2 ? "dataspace-symbols"
++           : contract == 3 ? "dataspace-set" : "dataspace-readback";
++    if (contract)
+         goto fail;
+     step = "egl-window";
+     const EGLint attributes[] = {EGL_GL_COLORSPACE_KHR, space, EGL_NONE};

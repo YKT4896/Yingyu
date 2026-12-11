@@ -1,0 +1,14 @@
+--- a/mpv/video/out/gpu/yingyu_dolby_enhance.h
++++ b/mpv/video/out/gpu/yingyu_dolby_enhance.h
+@@ -30,7 +30,10 @@
+             .input = PL_SHADER_SIG_COLOR,
+             .output = PL_SHADER_SIG_COLOR,
+             .header = p->header,
+-            .body = "color = yy_pointwise(color);\n",
++            .body = params->components < 4
++                ? "float yy_alpha = color.a; color.a = 1.0; "
++                  "color = yy_pointwise(color); color.a = yy_alpha;\n"
++                : "color = yy_pointwise(color);\n",
+             .description = p->description,
+         });
+     return result;

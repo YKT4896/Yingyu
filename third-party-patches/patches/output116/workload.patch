@@ -1,0 +1,364 @@
+--- a/ffmpeg/libavcodec/mediacodec_wrapper.c
++++ b/ffmpeg/libavcodec/mediacodec_wrapper.c
+@@ -2489,6 +2489,59 @@
+     return media_format_jni.create();
+ }
+ 
++// Optional throughput request, only while a decoder is running. No configure,
++// flush, buffer release, pixel-format or timestamp operations occur here.
++int ff_AMediaCodec_setOperatingRate(FFAMediaCodec *ctx, float rate)
++{
++    if (ctx->class == &amediacodec_ndk_class) {
++        FFAMediaCodecNdk *codec = (FFAMediaCodecNdk *)ctx;
++        media_status_t (*set)(AMediaCodec *, const AMediaFormat *) =
++            dlsym(codec->libmedia, "AMediaCodec_setParameters");
++        if (!set) return AVERROR(ENOSYS);
++        FFAMediaFormat *format = ff_AMediaFormat_new(1);
++        if (!format) return AVERROR(ENOMEM);
++        ff_AMediaFormat_setFloat(format, "operating-rate", rate);
++        int ret = set(codec->impl, ((FFAMediaFormatNdk *)format)->impl);
++        ff_AMediaFormat_delete(format);
++        return ret == 0 ? 0 : AVERROR_EXTERNAL;
++    }
++    if (ctx->class != &amediacodec_class) return AVERROR(ENOSYS);
++    FFAMediaCodecJni *codec = (FFAMediaCodecJni *)ctx;
++    JNIEnv *env = NULL;
++    JNI_GET_ENV_OR_RETURN(env, codec, AVERROR_EXTERNAL);
++    if ((*env)->ExceptionCheck(env)) return AVERROR_EXTERNAL;
++    jclass bundle_class = NULL, codec_class = NULL;
++    jobject bundle = NULL;
++    jstring key = NULL;
++    int ret = AVERROR_EXTERNAL;
++    bundle_class = (*env)->FindClass(env, "android/os/Bundle");
++    if (!bundle_class || (*env)->ExceptionCheck(env)) goto done;
++    codec_class = (*env)->GetObjectClass(env, codec->object);
++    if (!codec_class || (*env)->ExceptionCheck(env)) goto done;
++    jmethodID init = (*env)->GetMethodID(env, bundle_class, "<init>", "()V");
++    if (!init || (*env)->ExceptionCheck(env)) goto done;
++    jmethodID put = (*env)->GetMethodID(env, bundle_class, "putFloat", "(Ljava/lang/String;F)V");
++    if (!put || (*env)->ExceptionCheck(env)) goto done;
++    jmethodID set = (*env)->GetMethodID(env, codec_class, "setParameters", "(Landroid/os/Bundle;)V");
++    if (!set || (*env)->ExceptionCheck(env)) goto done;
++    bundle = (*env)->NewObject(env, bundle_class, init);
++    if (!bundle || (*env)->ExceptionCheck(env)) goto done;
++    key = (*env)->NewStringUTF(env, "operating-rate");
++    if (!key || (*env)->ExceptionCheck(env)) goto done;
++    (*env)->CallVoidMethod(env, bundle, put, key, (jfloat)rate);
++    if ((*env)->ExceptionCheck(env)) goto done;
++    (*env)->CallVoidMethod(env, codec->object, set, bundle);
++    if (!(*env)->ExceptionCheck(env)) ret = 0;
++done:
++    // No exception text, object names or arbitrary vendor strings leave JNI.
++    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
++    if (key) (*env)->DeleteLocalRef(env, key);
++    if (bundle) (*env)->DeleteLocalRef(env, bundle);
++    if (codec_class) (*env)->DeleteLocalRef(env, codec_class);
++    if (bundle_class) (*env)->DeleteLocalRef(env, bundle_class);
++    return ret;
++}
++
+ FFAMediaCodec* ff_AMediaCodec_createCodecByName(const char *name, int ndk)
+ {
+     if (ndk)
+--- a/ffmpeg/libavcodec/mediacodec_wrapper.h
++++ b/ffmpeg/libavcodec/mediacodec_wrapper.h
+@@ -343,6 +343,8 @@
+     return codec->signalEndOfInputStream(codec);
+ }
+ 
++int ff_AMediaCodec_setOperatingRate(FFAMediaCodec *codec, float rate);
++
+ int ff_Build_SDK_INT(AVCodecContext *avctx);
+ 
+ #endif /* AVCODEC_MEDIACODEC_WRAPPER_H */
+--- a/ffmpeg/libavcodec/mediacodecdec.c
++++ b/ffmpeg/libavcodec/mediacodecdec.c
+@@ -23,6 +23,7 @@
+ #include "config_components.h"
+ 
+ #include <stdint.h>
++#include <math.h>
+ #include <string.h>
+ 
+ #include "libavutil/avassert.h"
+@@ -57,6 +58,9 @@
+     int amlogic_mpeg2_api23_workaround;
+ 
+     int use_ndk_codec;
++    double yy_operating_rate;
++    double yy_last_operating_rate;
++    int yy_operating_disabled;
+     int yy_dovi_mapping;
+     int yy_dovi_raw;
+     int yy_disc_pts;
+@@ -457,6 +461,29 @@
+     return ret;
+ }
+ 
++static void yy_update_operating_rate(AVCodecContext *avctx)
++{
++    MediaCodecH264DecContext *s = avctx->priv_data;
++    double rate = s->yy_operating_rate;
++    if (!s->ctx || !s->ctx->codec || s->yy_operating_disabled ||
++        s->yy_dovi_mapping || s->yy_dovi_raw || !isfinite(rate) ||
++        rate <= 0 || rate > 1000 || rate == s->yy_last_operating_rate)
++        return;
++    // Preserve ordinary startup defaults. After any faster request, explicitly
++    // lower the workload again when the user returns to normal/slow speed.
++    if (s->yy_last_operating_rate == 0 && rate <= 30) return;
++    int ret = ff_AMediaCodec_setOperatingRate(s->ctx->codec, rate);
++    // Bounded structured event; the client classifies this exact row as info.
++    av_log(avctx, AV_LOG_WARNING, "Yingyu codec workload request=%.3f result=%s\n",
++           rate, ret < 0 ? "unavailable" : "call-complete");
++    if (ret < 0) {
++        // Unsupported optional hints never trigger decoder fallback/reinit.
++        s->yy_operating_disabled = 1;
++    } else {
++        s->yy_last_operating_rate = rate;
++    }
++}
++
+ static int mediacodec_receive_frame_internal(AVCodecContext *avctx, AVFrame *frame)
+ {
+     MediaCodecH264DecContext *s = avctx->priv_data;
+@@ -470,6 +497,8 @@
+             return AVERROR(EAGAIN);
+         }
+     }
++
++    yy_update_operating_rate(avctx);
+ 
+     /* No input packet is skipped. Only already decoded, timestamped
+        ordinary copy output strictly before the exact target avoids CPU copy. */
+@@ -590,6 +619,8 @@
+ #define OFFSET(x) offsetof(MediaCodecH264DecContext, x)
+ #define VD AV_OPT_FLAG_VIDEO_PARAM | AV_OPT_FLAG_DECODING_PARAM
+ static const AVOption ff_mediacodec_vdec_options[] = {
++    { "yingyu_operating_rate", "Optional current video decoder workload, never timestamp or frame rate",
++      OFFSET(yy_operating_rate), AV_OPT_TYPE_DOUBLE, {.dbl = 0}, 0, 1000, VD },
+     { "yingyu_dovi_mapping", "Preserve per-frame Dolby metadata for the selected Dolby renderer",
+       OFFSET(yy_dovi_mapping), AV_OPT_TYPE_BOOL, {.i64 = 0}, 0, 1, VD },
+     { "yingyu_dovi_raw", "Raw Dolby hardware mapping capability supplied by the active video output",
+--- a/mpv/filters/f_decoder_wrapper.c
++++ b/mpv/filters/f_decoder_wrapper.c
+@@ -193,6 +193,7 @@
+     struct mp_image_params dec_format, last_format, fixed_format;
+ 
+     double fps;
++    double yy_playback_speed; // cache_lock; resource hint only, never timing
+ 
+     double start_pts;
+     double start, end;
+@@ -504,6 +505,14 @@
+     int res = p->dropped_frames;
+     pthread_mutex_unlock(&p->cache_lock);
+     return res;
++}
++
++void mp_decoder_wrapper_set_playback_speed(struct mp_decoder_wrapper *d, double speed)
++{
++    struct priv *p = d->f->priv;
++    pthread_mutex_lock(&p->cache_lock);
++    p->yy_playback_speed = isfinite(speed) && speed > 0 && speed <= 100 ? speed : 1;
++    pthread_mutex_unlock(&p->cache_lock);
+ }
+ 
+ double mp_decoder_wrapper_get_container_fps(struct mp_decoder_wrapper *d)
+@@ -904,6 +913,7 @@
+         pthread_mutex_lock(&p->cache_lock);
+         if (p->attempt_framedrops)
+             framedrop_type = 1;
++        double yy_speed = p->yy_playback_speed > 0 ? p->yy_playback_speed : 1;
+         pthread_mutex_unlock(&p->cache_lock);
+ 
+         if (start_pts != MP_NOPTS_VALUE && packet && p->play_dir > 0 &&
+@@ -915,6 +925,11 @@
+         double copy_target = p->play_dir > 0 && !p->has_broken_packet_pts &&
+                              p->start == MP_NOPTS_VALUE && p->end == MP_NOPTS_VALUE
+                            ? p->start_pts : MP_NOPTS_VALUE;
++        // Notify the decoder worker of required throughput, independently of
++        // source timestamps, display refresh, output size or drop policy.
++        double yy_rate = p->fps * yy_speed;
++        if (p->play_dir > 0 && isfinite(yy_rate) && yy_rate > 0 && yy_rate <= 1000)
++            p->decoder->control(p->decoder->f, VDCTRL_SET_OPERATING_RATE, &yy_rate);
+         p->decoder->control(p->decoder->f, VDCTRL_SET_COPY_SEEK_TARGET, &copy_target);
+         p->decoder->control(p->decoder->f, VDCTRL_SET_FRAMEDROP, &framedrop_type);
+     }
+--- a/mpv/filters/f_decoder_wrapper.h
++++ b/mpv/filters/f_decoder_wrapper.h
+@@ -63,6 +63,7 @@
+ bool mp_decoder_wrapper_get_pts_reset(struct mp_decoder_wrapper *d);
+ 
+ void mp_decoder_wrapper_set_play_dir(struct mp_decoder_wrapper *d, int dir);
++void mp_decoder_wrapper_set_playback_speed(struct mp_decoder_wrapper *d, double speed);
+ 
+ struct mp_decoder_list *video_decoder_list(void);
+ struct mp_decoder_list *audio_decoder_list(void);
+@@ -80,6 +81,7 @@
+     VDCTRL_SET_FRAMEDROP,
+     VDCTRL_SET_COPY_SEEK_TARGET,
+     VDCTRL_CHECK_FORCED_EOF,
++    VDCTRL_SET_OPERATING_RATE,
+ };
+ 
+ int mp_decoder_wrapper_control(struct mp_decoder_wrapper *d,
+--- a/mpv/player/audio.c
++++ b/mpv/player/audio.c
+@@ -188,6 +188,11 @@
+     mpctx->video_speed = mpctx->opts->playback_speed * mpctx->speed_factor_v;
+ 
+     update_speed_filters(mpctx);
++    for (int n = 0; n < mpctx->num_tracks; n++) {
++        struct track *track = mpctx->tracks[n];
++        if (track->type == STREAM_VIDEO && track->dec)
++            mp_decoder_wrapper_set_playback_speed(track->dec, mpctx->opts->playback_speed);
++    }
+ }
+ 
+ static bool has_video_track(struct MPContext *mpctx)
+--- a/mpv/video/decode/vd_lavc.c
++++ b/mpv/video/decode/vd_lavc.c
+@@ -1368,6 +1368,19 @@
+ {
+     vd_ffmpeg_ctx *ctx = vd->priv;
+     switch (cmd) {
++    case VDCTRL_SET_OPERATING_RATE: {
++        double rate = *(double *)arg, previous = 0;
++        if (!ctx->avctx || !ctx->use_hwdec || !isfinite(rate) || rate <= 0 ||
++            rate > 1000 || strcmp(ctx->hwdec.method_name, "mediacodec-copy") != 0)
++            return CONTROL_UNKNOWN;
++        if (av_opt_get_double(ctx->avctx->priv_data, "yingyu_operating_rate", 0,
++                              &previous) < 0)
++            return CONTROL_UNKNOWN;
++        if (rate != previous && av_opt_set_double(ctx->avctx->priv_data,
++                "yingyu_operating_rate", rate, 0) < 0)
++            return CONTROL_UNKNOWN;
++        return CONTROL_TRUE;
++    }
+     case VDCTRL_SET_COPY_SEEK_TARGET:
+         ctx->copy_seek_target = *(double *)arg;
+         ctx->copy_seek_target_valid = ctx->copy_seek_target != MP_NOPTS_VALUE;
+--- a/mpv/video/out/gpu/video.c
++++ b/mpv/video/out/gpu/video.c
+@@ -24,6 +24,9 @@
+ 
+ #include <libavutil/common.h>
+ #include <libavutil/lfg.h>
++#include <libavutil/sha.h>
++#include <libavutil/mem.h>
++#include "yingyu_pointwise.h"
+ 
+ #include "video.h"
+ 
+@@ -120,6 +123,7 @@
+ // A texture hook. This is some operation that transforms a named texture as
+ // soon as it's generated
+ struct tex_hook {
++    struct bstr yy_pointwise;
+     const char *save_tex;
+     const char *hook_tex[SHADER_MAX_HOOKS];
+     const char *bind_tex[SHADER_MAX_BINDS];
+@@ -2086,6 +2090,80 @@
+     gl_transform_trans(shader->offset, trans);
+ }
+ 
++// Accept exact, current built-in pointwise math only. No neighbour sampling,
++// user textures, resize, SAVE, conditions or other user shader can be fused.
++static struct bstr yy_prepare_output(void *parent, struct gl_user_shader_hook *h)
++{
++    if (!bstr_equals0(h->hook_tex[0], "OUTPUT") ||
++        !bstr_equals0(h->bind_tex[0], "HOOKED") || h->save_tex.len ||
++        h->components || h->compute.active || h->align_offset ||
++        !gl_transform_eq(h->offset, identity_trans) ||
++        h->width[0].tag != SZEXP_VAR_W ||
++        !bstr_equals0(h->width[0].val.varname, "HOOKED") ||
++        h->height[0].tag != SZEXP_VAR_H ||
++        !bstr_equals0(h->height[0].val.varname, "HOOKED") ||
++        h->cond[0].tag != SZEXP_CONST || h->cond[0].val.cval != 1.0 ||
++        h->pass_body.len < 100 || h->pass_body.len > 4096)
++        return (struct bstr){0};
++    for (int n = 1; n < SHADER_MAX_HOOKS; n++)
++        if (h->hook_tex[n].len) return (struct bstr){0};
++    for (int n = 1; n < SHADER_MAX_BINDS; n++)
++        if (h->bind_tex[n].len) return (struct bstr){0};
++    for (int n = 1; n < MAX_SZEXP_SIZE; n++) {
++        if (h->width[n].tag != SZEXP_END || h->height[n].tag != SZEXP_END ||
++            h->cond[n].tag != SZEXP_END)
++            return (struct bstr){0};
++    }
++
++    struct AVSHA *sha = av_sha_alloc();
++    if (!sha) return (struct bstr){0};
++    if (av_sha_init(sha, 256) != 0) {
++        av_free(sha);
++        return (struct bstr){0};
++    }
++    unsigned char hash[32];
++    av_sha_update(sha, h->pass_body.start, h->pass_body.len);
++    av_sha_final(sha, hash);
++    av_free(sha);
++    bool known = false;
++    for (int n = 0; n < MP_ARRAY_SIZE(yy_pointwise_hashes); n++)
++        known |= memcmp(hash, yy_pointwise_hashes[n], sizeof(hash)) == 0;
++    if (!known) return (struct bstr){0};
++
++    struct bstr prefix, rest;
++    if (!bstr_split_tok(h->pass_body,
++            "vec4 hook() {\n  vec4 original = HOOKED_tex(HOOKED_pos);\n",
++            &prefix, &rest))
++        return (struct bstr){0};
++    return bstr0(talloc_asprintf(parent, "%.*svec4 yy_pointwise(vec4 original) {\n%.*s",
++                                BSTR_P(prefix), BSTR_P(rest)));
++}
++
++static bool pass_yingyu_output(struct gl_video *p)
++{
++    if (p->dumb_mode || p->num_tex_hooks != 1 || p->num_user_textures ||
++        !p->tex_hooks[0].yy_pointwise.len || p->pass_compute.active ||
++        !p->ra->glsl_es || p->ra->glsl_version < 300 ||
++        p->fbo_format->ctype != RA_CTYPE_FLOAT ||
++        p->fbo_format->num_components != 4 || p->fbo_format->pixel_size != 8 ||
++        (p->components != 3 && p->components != 4) ||
++        p->texture_w != p->dst_rect.x1 - p->dst_rect.x0 ||
++        p->texture_h != p->dst_rect.y1 - p->dst_rect.y0)
++        return false;
++    for (int n = 0; n < 4; n++)
++        if (p->fbo_format->component_depth[n] != 16) return false;
++
++    gl_sc_hadd_bstr(p->sc, p->tex_hooks[0].yy_pointwise);
++    // Preserve the original two RGBA16F render-target quantizations in ALU,
++    // without allocating, writing and sampling two full-resolution images.
++    GLSL(color = vec4(unpackHalf2x16(packHalf2x16(color.rg)),
++                     unpackHalf2x16(packHalf2x16(color.ba)));)
++    GLSL(color = yy_pointwise(color);)
++    GLSL(color = vec4(unpackHalf2x16(packHalf2x16(color.rg)),
++                     unpackHalf2x16(packHalf2x16(color.ba)));)
++    return true;
++}
++
+ static bool add_user_hook(void *priv, struct gl_user_shader_hook hook)
+ {
+     struct gl_video *p = priv;
+@@ -2093,6 +2171,7 @@
+     *copy = hook;
+ 
+     struct tex_hook texhook = {
++        .yy_pointwise = yy_prepare_output(copy, &hook),
+         .save_tex = bstrdup0(copy, hook.save_tex),
+         .components = hook.components,
+         .align_offset = hook.align_offset,
+@@ -3139,10 +3218,12 @@
+         }
+     }
+ 
+-    pass_opt_hook_point(p, "OUTPUT", NULL);
++    bool yy_fused = pass_yingyu_output(p);
++    if (!yy_fused) pass_opt_hook_point(p, "OUTPUT", NULL);
+ 
+     pass_dither(p);
+-    pass_describe(p, "output to screen");
++    pass_describe(p, yy_fused ? "output to screen (Yingyu fused gain)"
++                              : "output to screen");
+     finish_pass_fbo(p, fbo, false, &p->dst_rect);
+ }
+ 

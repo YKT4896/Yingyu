@@ -1,0 +1,623 @@
+{
+  "version": "0.21.3",
+  "upstream": "https://github.com/sdegenaar/liquid_glass_widgets",
+  "fork": "https://github.com/AimesSoft/NipaPlay-Reload",
+  "commit": "c26e1f9947e3091b400b07ec2d5558a617bb38ad",
+  "files": {
+    "LICENSE": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/LICENSE",
+      "sha256": "902360a4ff5f66649888a72b8b8298de9e96d9e4ae5c37534a0b7a1adcfee164",
+      "git_blob": "a849a946b7f717a0e29515479ccaffc2d44738ab"
+    },
+    "README.md": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/README.md",
+      "sha256": "0260a9e8fd0d80dc8e197258cde5c906cbf6f3999d5c44d331db65c6dd67f0ba",
+      "git_blob": "c98c64b114b023199d37302be60fc73c6b1143f4"
+    },
+    "lib/constants/glass_defaults.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/constants/glass_defaults.dart",
+      "sha256": "3b3f50ed05a56c264eefe3cc0ce6594459cf15261e701c0918ed6363cc3af81f",
+      "git_blob": "b95de55bfb13e89758e4122d3c0a440ab4d32a34"
+    },
+    "lib/constants/glass_shadow.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/constants/glass_shadow.dart",
+      "sha256": "95fd8b26d7c71836f5b5d8e033dc69e6354511dee0c7680bc0cb8552ac8ff937",
+      "git_blob": "39677142bde3bbd9f90b855c60181c75167c709b"
+    },
+    "lib/liquid_glass_setup.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/liquid_glass_setup.dart",
+      "sha256": "f39dbb7815f19b08e6f32e2cd0236ac9ebee50539be48dbf36656445f884f7a6",
+      "git_blob": "110216945c9ccf408413f69abae94a835d69e2fc"
+    },
+    "lib/liquid_glass_widgets.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/liquid_glass_widgets.dart",
+      "sha256": "5d3364acce1d4b96f0c1ac4a66a8ee7faeed23443cbc4002e0e8f92665b724dd",
+      "git_blob": "c4dac93840f9fff620f0d2d7a273c532a4948ec2"
+    },
+    "lib/src/renderer/RENDERER_ATTRIBUTION.md": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/RENDERER_ATTRIBUTION.md",
+      "sha256": "6fddb6e8855148bfff22ffb155fb316f41e9d6fd4de41adb04bf7b2141fe971a",
+      "git_blob": "8108d1d9a3881c4d3111ae84c8a1766197f5ea04"
+    },
+    "lib/src/renderer/_env_io.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/_env_io.dart",
+      "sha256": "c14267cc9f01dff8762395437e6e64ac7e055d4e5c9f38a82a844c3fc96c1d37",
+      "git_blob": "87d6b0ffea26be6b25f77b0abb3b80931d829745"
+    },
+    "lib/src/renderer/_env_web.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/_env_web.dart",
+      "sha256": "4621f78bbbf7a67a13834c7ccc5e1b8ba340aa90b2679830cb6741f155f3c483",
+      "git_blob": "e5fd1872b0d22528007c2b37be0fc2500a5967bc"
+    },
+    "lib/src/renderer/glass_glow.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/glass_glow.dart",
+      "sha256": "f00f0d16d000eb58f3e0718a698c26bfb50fe985f6d0a8debe1a922f4e41254d",
+      "git_blob": "e047b335e8d81b6d765999ff7ba56b9c8524011d"
+    },
+    "lib/src/renderer/internal/glass_drag_builder.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/internal/glass_drag_builder.dart",
+      "sha256": "383e919ac68bfbb5830b49ba59ed5253e5290ef5a34fe661a70224e96d336065",
+      "git_blob": "e584048e752f3835e3e9a8d60c3eeeb1afd167da"
+    },
+    "lib/src/renderer/internal/interaction_notification.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/internal/interaction_notification.dart",
+      "sha256": "bbe8698486f1232328c58d9cf0e6384f1b9cc7e08e7229f83bb3e057bbc4e60f",
+      "git_blob": "3e4d2983e6b1a4d996905e200ee1507e0763067c"
+    },
+    "lib/src/renderer/internal/multi_shader_builder.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/internal/multi_shader_builder.dart",
+      "sha256": "643d714631024f61876ff0d5ca21f6591efd9d224ba776f28758a13f2e658efb",
+      "git_blob": "fbbae794d794c8f60f58c110ab6766c64137617f"
+    },
+    "lib/src/renderer/internal/render_liquid_glass_geometry.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/internal/render_liquid_glass_geometry.dart",
+      "sha256": "312a6db715dbab82d166c0efa4cfe1810b051d5596fde6e58c35c379c408736f",
+      "git_blob": "3aff3f6b6f3591577c30800d7ad1f44ab5751d68"
+    },
+    "lib/src/renderer/internal/snap_rect_to_pixels.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/internal/snap_rect_to_pixels.dart",
+      "sha256": "9064a5b71cb26d0bf15e02b617c5d51bf392971744987808f73a95b77b237100",
+      "git_blob": "e5619cf1c2dd4a01db5e140138a6e661ca806075"
+    },
+    "lib/src/renderer/internal/transform_tracking_repaint_boundary_mixin.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/internal/transform_tracking_repaint_boundary_mixin.dart",
+      "sha256": "5d4d0f74863ece117fedb5f119944db520ada5bf50e18f958340897800d453f6",
+      "git_blob": "591b81d1c2493c82123c7a822eaff78d5dd94115"
+    },
+    "lib/src/renderer/liquid_glass.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/liquid_glass.dart",
+      "sha256": "ee0368f73fc98ce7108331dbcb028aedb611bbfaade3966bf7f4c8227dc92340",
+      "git_blob": "c8ab673f354d29fabe6dd2ac0c82b563e7f33e1a"
+    },
+    "lib/src/renderer/liquid_glass_blend_group.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/liquid_glass_blend_group.dart",
+      "sha256": "ba031f12bafaee60d4927412eccb77fa3f6a8ba48dfada039248dbc33e55f61f",
+      "git_blob": "73303d4bfe5751be0b61502afdff39cd010a6407"
+    },
+    "lib/src/renderer/liquid_glass_render_scope.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/liquid_glass_render_scope.dart",
+      "sha256": "af1805b5ee4a7ba534b43edbcaacbdb46c9f5b120cb0f4da635ed493cb809380",
+      "git_blob": "5b903e6e0ac43e17e47998690b22a1381137df71"
+    },
+    "lib/src/renderer/liquid_glass_renderer.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/liquid_glass_renderer.dart",
+      "sha256": "ff147cc753362161e887d7db9bd4e6e462cc1a7286ca412780b03e8ebdd2e171",
+      "git_blob": "d77672cd1cc909017a02bc15fa6c3b7ce8f3245e"
+    },
+    "lib/src/renderer/liquid_glass_settings.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/liquid_glass_settings.dart",
+      "sha256": "e8921c9ed9f8c977dcfb9faba80f057517d152e8dc8a177bc4453c472d17ce0e",
+      "git_blob": "ee583055960b22c2bc4237becb897413e020421a"
+    },
+    "lib/src/renderer/liquid_shape.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/liquid_shape.dart",
+      "sha256": "cdf69040b7fbb6ecb6d7020abecf0b7e037c3fa0b2e4ac9a39a9029056ff915a",
+      "git_blob": "fa0ec26cc0baa75f599a843ff74999686235947a"
+    },
+    "lib/src/renderer/logging.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/logging.dart",
+      "sha256": "044048fcc136d13e319f3bdba4208806634b756cc4b203c0067cbe5a8722df21",
+      "git_blob": "d7c5a824e3ac99f44ab88e9bb2a736bc122aec3d"
+    },
+    "lib/src/renderer/rendering/liquid_glass_layer.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/rendering/liquid_glass_layer.dart",
+      "sha256": "b7dd98f030dba025fc431cf37defe7adcd9543f47d73d86debb0ba35539bc224",
+      "git_blob": "657d3d6c9144c134f71665cea3149506b915f064"
+    },
+    "lib/src/renderer/rendering/liquid_glass_render_object.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/rendering/liquid_glass_render_object.dart",
+      "sha256": "2917af7882b84c3a47713a8423185bfe1aacc82505a419218d5d93a335a3b041",
+      "git_blob": "658c70b2254fe6d7f91d7c2fc56d9bce7acac33e"
+    },
+    "lib/src/renderer/shaders.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/shaders.dart",
+      "sha256": "7d03a73f9936c983c09d789c5b256d092ced9d46806d0dfe35df3dc93ba88fb1",
+      "git_blob": "dde933335bbbf7157eb690ee247ab50236704ebb"
+    },
+    "lib/src/renderer/stretch.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/renderer/stretch.dart",
+      "sha256": "3feb42616548b0a03d225d47da9f66652a8c0e7b87deddd78303ad07d83a3f03",
+      "git_blob": "5af7a528ba8b4af958d0af75b1c420c1bdd53b5c"
+    },
+    "lib/src/types/glass_interaction_behavior.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/src/types/glass_interaction_behavior.dart",
+      "sha256": "bf31eea5ac075c918d2af4adcebdacfd1739bd7b805c1f36e46f607573c0c6b6",
+      "git_blob": "db2379aaa918e6c593472ec869b6d883964ffe03"
+    },
+    "lib/theme/glass_interaction_settings.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/theme/glass_interaction_settings.dart",
+      "sha256": "ca68ce90ff10e5c95670efc274fcfbaac0c145f2e8afbe1a710c918f2dcf02ef",
+      "git_blob": "eb1e23c9977861323c6d4c9d2dfc60a29663c627"
+    },
+    "lib/theme/glass_theme.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/theme/glass_theme.dart",
+      "sha256": "075aa85611c483d77e9562572ffef45e4134e3d7f10969edda323b69caa06953",
+      "git_blob": "9f176a3556e218926e952602b9baf2bf4a9cf75b"
+    },
+    "lib/theme/glass_theme_data.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/theme/glass_theme_data.dart",
+      "sha256": "7b1e68515075adacbaac77975de2c657d3030a27a7b1eeb2864361a50ee0ef70",
+      "git_blob": "3274d644e2e8e1b70691940ac5e6815f1ca88f64"
+    },
+    "lib/theme/glass_theme_helpers.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/theme/glass_theme_helpers.dart",
+      "sha256": "b0426bc37382a7ef1cd671a0012b47fa5df43896a99166bdd4832ab437eec693",
+      "git_blob": "9b5dc6d7ca29c88d271e5d57cf98b3394f0f724a"
+    },
+    "lib/theme/glass_theme_settings.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/theme/glass_theme_settings.dart",
+      "sha256": "b7e656dc253725c2857277dca9f6bec0e89d799bbe139db9b94948af22fe84c8",
+      "git_blob": "e13cd70578a87e8929f667b6c84c1943fa08cbe3"
+    },
+    "lib/types/glass_button_style.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/types/glass_button_style.dart",
+      "sha256": "fa34bbedbfc81b121f4a580fc329ff01125b25a803b011cdc0eef998623aed4d",
+      "git_blob": "89e5f3afe364f72a6e404693985ea814059795df"
+    },
+    "lib/types/glass_quality.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/types/glass_quality.dart",
+      "sha256": "2030d3bae0950679ccb712259e9cefa0c4ac781b8c20b8cd7a9f112ec24864ed",
+      "git_blob": "be739dd14463fa894197ca41022e5bb4c3e2f628"
+    },
+    "lib/types/glass_quality_change_reason.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/types/glass_quality_change_reason.dart",
+      "sha256": "992b330b9242e76b9b1a87780a37c286f2595ac86ff3a2b89f5087766bff1a4b",
+      "git_blob": "1a4dcba07a0fc9ea163126aeea6551d23934da7f"
+    },
+    "lib/types/glass_specular_sharpness.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/types/glass_specular_sharpness.dart",
+      "sha256": "04bd7a0836e2bda9f5ab6f411d8533badf2b78d8fcec4ffa03f747bc782a6d11",
+      "git_blob": "38c54cec2ceebce6c5db0f0768f1ca3cc5331e92"
+    },
+    "lib/utils/accessibility_config.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/utils/accessibility_config.dart",
+      "sha256": "f68e1af256a03cdcea5546d1da43b193f40df55df03cc11b9ea47f757ecc5ad8",
+      "git_blob": "117fd1e6a622bb33cc83e8daca4934d5be743c2d"
+    },
+    "lib/utils/draggable_indicator_physics.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/utils/draggable_indicator_physics.dart",
+      "sha256": "130e33bca11c969a3e6cef00b0c2902bb4ecb2361a4261d7b45554c6e7ef2bbf",
+      "git_blob": "501560119984231f1d9858b03e25a6af772c1c8f"
+    },
+    "lib/utils/glass_brightness.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/utils/glass_brightness.dart",
+      "sha256": "4e874a0d0286a40db37deecabeca9569174d45945d70be59ceab37c7f3e69cde",
+      "git_blob": "4969f2c85dfc1bb54af9488edf4ed46713e0dfe7"
+    },
+    "lib/utils/glass_morph_controller.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/utils/glass_morph_controller.dart",
+      "sha256": "042f9dd3db9d371d6d172932ef5fe08bbe76828526337603cdf9bbcc1271c2af",
+      "git_blob": "cf4db66fa271219f11ae758cd3f2654f2ce4e97b"
+    },
+    "lib/utils/glass_performance_monitor.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/utils/glass_performance_monitor.dart",
+      "sha256": "9e6add6684618309c165e750b7d6bbdffd70d789b551d696d4ab08c753dc25f2",
+      "git_blob": "8ad21bfadea470f9e0408be01d64e5e4f539793f"
+    },
+    "lib/utils/glass_quality_adapter.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/utils/glass_quality_adapter.dart",
+      "sha256": "2e0d383e7e876dc170c0a1ab04a5bd90f8b25157cd1889fdf8e9106984704754",
+      "git_blob": "fde7b4d59ec9955343f50288fa8603e9d7121d9d"
+    },
+    "lib/utils/glass_spring.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/utils/glass_spring.dart",
+      "sha256": "419aa3421bd3245f68ad6a4dc503187d5df9b20620254052b74b982828fed42d",
+      "git_blob": "52ec1a4698ed04063e443605f3141010234a4210"
+    },
+    "lib/utils/liquid_morph_physics.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/utils/liquid_morph_physics.dart",
+      "sha256": "569458731587c6eb5956e8698a77c03c2d4bcb24a7f50ef7095812dfe45e7bc3",
+      "git_blob": "9eca5a4248fb4597fa9b7d7a4892f95a85b67d2f"
+    },
+    "lib/widgets/containers/glass_card.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/containers/glass_card.dart",
+      "sha256": "85a00d4755ec8f4c28838f5d6efdef230ae5fbd353383ffbb3dd3919811fc0b2",
+      "git_blob": "537c26310f25266a60dc4a6859cb62f8fe295126"
+    },
+    "lib/widgets/containers/glass_container.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/containers/glass_container.dart",
+      "sha256": "b2d0426e3d2eda78d883f8d0b5bc9a4aa1e9bfc00f697926744cb350e3a7ca12",
+      "git_blob": "696f8bfacf015beba0a4ec550132da3ff6903df8"
+    },
+    "lib/widgets/containers/glass_divider.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/containers/glass_divider.dart",
+      "sha256": "fee9d2b88bbde9f233f6a3e629a03aea790cf0be38b0ba7ff7ed4b0c17b219a9",
+      "git_blob": "f22c990802aebf85621e6dbd61fbecc4f21b1ed8"
+    },
+    "lib/widgets/containers/glass_grouped_section.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/containers/glass_grouped_section.dart",
+      "sha256": "cd5bf6d8c796aafee103e4c2b2ee2157d7229e69fdebb86dfda7a36db4c79026",
+      "git_blob": "0889dff03c35b3a55e491a02fae2df6343850e37"
+    },
+    "lib/widgets/containers/glass_list_tile.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/containers/glass_list_tile.dart",
+      "sha256": "375745f14e1423e5a35b78e171f8827c12e593ee277d6fe9d2d2203335b45da5",
+      "git_blob": "7f046ac6c136e57ee6e3cb031dc28d9f5f644fe8"
+    },
+    "lib/widgets/containers/glass_stepper.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/containers/glass_stepper.dart",
+      "sha256": "ce9e88786df0af7eb257965eece853be6bc1ddc6fda3e0e27a8099c8a6b41250",
+      "git_blob": "da1f2521c372d943bdd2c662f04142fe61c8da7f"
+    },
+    "lib/widgets/feedback/glass_progress_indicator.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/feedback/glass_progress_indicator.dart",
+      "sha256": "020566a86b4be654730bec66fca74dd26883247a03adc019a42519775505fcde",
+      "git_blob": "d0a10d9e597ac6ff0370da5ff18e0a31132cb908"
+    },
+    "lib/widgets/input/glass_form_field.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/input/glass_form_field.dart",
+      "sha256": "a1a5e75a34c68a015940f5bd2b994b98d38f4411be60a85fa3c44eb068c9afa5",
+      "git_blob": "92b631f6763f4aec799de1597097077ad2f0059b"
+    },
+    "lib/widgets/input/glass_password_field.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/input/glass_password_field.dart",
+      "sha256": "76601af1a0509d172a69bf184bc6b078d6b366fe7a070aefa09b90ae9647dcd7",
+      "git_blob": "97f9394c368dc0306ec5d0deeb3e6ca395b2510f"
+    },
+    "lib/widgets/input/glass_picker.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/input/glass_picker.dart",
+      "sha256": "4beedd74237835a2ed505cb7a1689290e77361cdba25285b62c48ce6bd1e8f7c",
+      "git_blob": "93712f15ff730830c36b99d6b36fd3035cd3bc38"
+    },
+    "lib/widgets/input/glass_search_bar.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/input/glass_search_bar.dart",
+      "sha256": "03b22f751342aa43b27cb5e88b9277c6d092f76e3eb7e0bec3f58f3ff9eaf1c6",
+      "git_blob": "f25626c6515fd5e393958d6b5ff9e0b47ad129d6"
+    },
+    "lib/widgets/input/glass_text_area.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/input/glass_text_area.dart",
+      "sha256": "5673535898896634d0db34b37291bce4e25968ecb535a8556a4efae0ce5f2bc4",
+      "git_blob": "991cab703d2df81a674660e14ffdefbd2f3bd58b"
+    },
+    "lib/widgets/input/glass_text_field.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/input/glass_text_field.dart",
+      "sha256": "e9426d9aafadc8e729ee3480c4e3352247e1952965b90976110bd69ba84420f0",
+      "git_blob": "2437da3071bbed75a4287babf855e15778b50ab1"
+    },
+    "lib/widgets/interactive/glass_badge.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/interactive/glass_badge.dart",
+      "sha256": "afca236ec1497ce0b5421f5a91c675da64e9214304ec3677f7c25b6a7b3124b7",
+      "git_blob": "d9a0a232f0c3690d9aca9674a1e1f3f0fcb2f6b6"
+    },
+    "lib/widgets/interactive/glass_button.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/interactive/glass_button.dart",
+      "sha256": "687fc0ba891300d7f1e907646056e67b7f1e259524a4bdb991cc716d592e2483",
+      "git_blob": "a53e05f1a3fcc9b11488f7c090d7d2efbb4e502c"
+    },
+    "lib/widgets/interactive/glass_button_group.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/interactive/glass_button_group.dart",
+      "sha256": "be721b73f5930d2b65f3f5343cffce6a23e66859a6f4e3fe4598d713ca93009d",
+      "git_blob": "94e4fa5d69979a9f89612d9dded648f0202a67ae"
+    },
+    "lib/widgets/interactive/glass_chip.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/interactive/glass_chip.dart",
+      "sha256": "a2973b5942890df755b49a9d95cde790a760cacf7eb5704094e3830e20d51f3a",
+      "git_blob": "0c9ad522ed0ab6ae6c71ef99c80bdf493679549b"
+    },
+    "lib/widgets/interactive/glass_icon_button.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/interactive/glass_icon_button.dart",
+      "sha256": "3669334b0d86b9cc1c472c92726c9e993abdbf1a29a39c180ed690b25acfee20",
+      "git_blob": "4c11da60a5bb84b12562f6b76e6e454fafd44be4"
+    },
+    "lib/widgets/interactive/glass_page_control.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/interactive/glass_page_control.dart",
+      "sha256": "a138f76e0599c9951f0ff0311a023d768edcbe28a02aac7dfb4ac828d8f14c3d",
+      "git_blob": "706f6eae7c7d6ddd7e30246436423ad348c7407d"
+    },
+    "lib/widgets/interactive/glass_pull_down_button.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/interactive/glass_pull_down_button.dart",
+      "sha256": "d7d75810d76c96886a1fcaa95f115ebf5828af0a977350f7973a033565fe08e9",
+      "git_blob": "9d7a557148c7cba425f321bb7178e4ec5d973613"
+    },
+    "lib/widgets/interactive/glass_segmented_control.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/interactive/glass_segmented_control.dart",
+      "sha256": "1cc542e38c58cdf55aa6c36429802de5811351ec3b98f381a2c4bb10468de5a5",
+      "git_blob": "29b3b07816633a4a2f2687ab050b394e7bd45df0"
+    },
+    "lib/widgets/interactive/glass_slider.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/interactive/glass_slider.dart",
+      "sha256": "d44b1260905416c2430bf61089402a176c6a9692076db0b2419e4f1a42b2210a",
+      "git_blob": "80d11a3f77157d552b6feb631c340a5a1feb0f24"
+    },
+    "lib/widgets/interactive/glass_switch.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/interactive/glass_switch.dart",
+      "sha256": "442e3dbf0927cd0c46dd035ba76a214987dbe6eebab482b7d8713843fba34d0e",
+      "git_blob": "889a06021893581c1e8e113d2e7ea271293a1806"
+    },
+    "lib/widgets/interactive/liquid_glass_scope.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/interactive/liquid_glass_scope.dart",
+      "sha256": "fbb1d403e709456b6915b3ea25a0da71eee22fbe1ad57b431fdbbd24a5f5bdf2",
+      "git_blob": "1aed00d9204a84440d42ca94445c2400805240f6"
+    },
+    "lib/widgets/interactive/shared/scrollable_segment_content.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/interactive/shared/scrollable_segment_content.dart",
+      "sha256": "3ba2fa748c72f886f1b6b647da3917f060cbbbe2223cf8fe2e0382440c0a199a",
+      "git_blob": "617fca682a81a310776c4f37969efee515508412"
+    },
+    "lib/widgets/interactive/shared/segmented_control_internal.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/interactive/shared/segmented_control_internal.dart",
+      "sha256": "b807ed0fd3d7595bbd128f8a616929cf61a48adf375a123b785b986917392c0f",
+      "git_blob": "2790d3f334855b9cbcd6d8eb86c42a7a2d846f71"
+    },
+    "lib/widgets/overlays/glass_action_sheet.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/overlays/glass_action_sheet.dart",
+      "sha256": "be3b0ebb6282308699a98e637faa6684319ad034811183a9e444668197cf9404",
+      "git_blob": "1c1bb5d21423e9b8e78746edda4ee2e2a16dbd9b"
+    },
+    "lib/widgets/overlays/glass_dialog.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/overlays/glass_dialog.dart",
+      "sha256": "321b6229698447d8c41d95731e32bf052d47df1c126bfde633e9f29ee62986a1",
+      "git_blob": "5ed729f7f0bb18399d1b277bb44657a3babfac41"
+    },
+    "lib/widgets/overlays/glass_menu.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/overlays/glass_menu.dart",
+      "sha256": "a9d55d4b683c9f444f70de5037f94d1843fd330fb15c79bd12f2a0c31ea6ef20",
+      "git_blob": "a9f9b1c7384b054c07883d65f5537c7dd696c390"
+    },
+    "lib/widgets/overlays/glass_menu_item.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/overlays/glass_menu_item.dart",
+      "sha256": "3116b13d02e0a86bc8f304e0c31ba5f60947738be7ec4d3081e1f2e96f28286a",
+      "git_blob": "0a405640258d7bd00a87bf51737570957d2e1f4e"
+    },
+    "lib/widgets/overlays/glass_modal_sheet.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/overlays/glass_modal_sheet.dart",
+      "sha256": "25919e2864fd38c2c4d077749d1dc057dcd71a4570955c5da2bb65bc7e95b72a",
+      "git_blob": "53c8134a26271d9f79b728f6d7c64f1750d135cd"
+    },
+    "lib/widgets/overlays/glass_popover.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/overlays/glass_popover.dart",
+      "sha256": "ae8e2f861e9c8ec085b984543b0d8757f0de622c1f8bbae2fd0a4e498896b3b2",
+      "git_blob": "029f7225acfcbeaf37175b6f698e9aab11f1b28d"
+    },
+    "lib/widgets/overlays/glass_sheet.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/overlays/glass_sheet.dart",
+      "sha256": "0ad7cf7a98c765a513249fd71739b12e1a2af8913eca3269cbcb94ede826096b",
+      "git_blob": "f0c80d788ddd4b734a531b67dd03ddfeb45c6c5a"
+    },
+    "lib/widgets/overlays/glass_toast.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/overlays/glass_toast.dart",
+      "sha256": "ddffad381c6a1b055b93ff1b9cae95ef15926e9b5e7bae62d2ca78045f767153",
+      "git_blob": "4ffb5980f4e37dc0bb6da5f8f0add8bac7fca930"
+    },
+    "lib/widgets/overlays/shared/glass_menu_internal.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/overlays/shared/glass_menu_internal.dart",
+      "sha256": "5d355efeee6e6958ca3611902d2618b72bb1eac2ccb6f44e9c77757e2120925b",
+      "git_blob": "b3c04a64adb3974eb873f11d632df37c7232d8bb"
+    },
+    "lib/widgets/overlays/shared/glass_modal_sheet_internal.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/overlays/shared/glass_modal_sheet_internal.dart",
+      "sha256": "ddce4582916a54cdd27194729e4e25a361e2a71a55f93cb1231a1e87550ae1b6",
+      "git_blob": "ab06cb8198471aa7e9fa8007d136ed80b3ddf905"
+    },
+    "lib/widgets/overlays/shared/glass_modal_sheet_mechanics.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/overlays/shared/glass_modal_sheet_mechanics.dart",
+      "sha256": "0f2ded1b1e47aec55938dd2f0d09548084b493d5e993d0bbe60dea6979882ad2",
+      "git_blob": "5769f3ad255c78df80144b8b1c191286858cbad9"
+    },
+    "lib/widgets/overlays/shared/glass_modal_sheet_state.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/overlays/shared/glass_modal_sheet_state.dart",
+      "sha256": "e534d091a10655d27b408e507b58dfa38db2c0fb2a6c4c5486ac227f87e613e6",
+      "git_blob": "83660345c5d203eb6641153b4c65671c852b1dac"
+    },
+    "lib/widgets/overlays/shared/glass_popover_internal.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/overlays/shared/glass_popover_internal.dart",
+      "sha256": "17ad3526a6f92c69b9979c84ec7c4ebdeaa0718ebae0a7134559d9bf731309bc",
+      "git_blob": "8c18a9fcaa654553473acd512879308905556561"
+    },
+    "lib/widgets/overlays/shared/glass_sheet_defaults.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/overlays/shared/glass_sheet_defaults.dart",
+      "sha256": "6f38b2dd6f859c7d37df7aefe246b62b8a1ac8bad7863ca294a7a17cf22676f0",
+      "git_blob": "03ba0afb0dcb308e3ab3c1e773798e7b53423f74"
+    },
+    "lib/widgets/shared/adaptive_glass.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/shared/adaptive_glass.dart",
+      "sha256": "f8b0d54ff7ac86ad670fef776f53dc1ca6517fa33cf2e7a48a235a3cd431924c",
+      "git_blob": "45365e8b205280d73d8dc2eb0ced88c9264071a0"
+    },
+    "lib/widgets/shared/adaptive_liquid_glass_layer.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/shared/adaptive_liquid_glass_layer.dart",
+      "sha256": "19377de08ac6e72f2f58e06c5098b727090a7f021b02f0a30563cc7575aad602",
+      "git_blob": "cb4d6596a3da9c9abb2efaf01ef12f2bcefd9e7d"
+    },
+    "lib/widgets/shared/animated_glass_indicator.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/shared/animated_glass_indicator.dart",
+      "sha256": "e7568ac5f781c4245369c7361be9ea1c4406b253bed9470d04ed70f7442b2661",
+      "git_blob": "e99f399f88c6beb0bfc451d231f5255950c75603"
+    },
+    "lib/widgets/shared/glass_accessibility_scope.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/shared/glass_accessibility_scope.dart",
+      "sha256": "6825e1c5424e9cd5d250795d5ddcc8cda6dca8962ac4a007a9c0664e9a1cf692",
+      "git_blob": "2799c61ccb7946425cf58879cd659c1815363622"
+    },
+    "lib/widgets/shared/glass_adaptive_scope.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/shared/glass_adaptive_scope.dart",
+      "sha256": "1524405a14cd68af21c05916a43e2df6b2e5502ff2baf8024607bbe664f7bab8",
+      "git_blob": "37f57e1fb08d077c2dafb3ee4cc574c356e7d88f"
+    },
+    "lib/widgets/shared/glass_backdrop_scope.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/shared/glass_backdrop_scope.dart",
+      "sha256": "79105eb0b8d4bd0f4f362606761258dece85bcca912e931990e8845fbb04d179",
+      "git_blob": "90f75c6dac58f01b771d535c64d33eaba5673447"
+    },
+    "lib/widgets/shared/glass_content_aware_scope.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/shared/glass_content_aware_scope.dart",
+      "sha256": "d64886dd0f89454490eb3378d1ca20a8ebed6df6fa1241dbc11f44a269e29d01",
+      "git_blob": "04f0d7741d371d4375ced399cbaa71e7f4ded16e"
+    },
+    "lib/widgets/shared/glass_effect.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/shared/glass_effect.dart",
+      "sha256": "8b47eba1d35dae0b4fea0097383c63a8acdb0609c16b5ceb8bc95bd0ac4f8d15",
+      "git_blob": "1ad06f497a58bcc27193c9071dfef73bc2bdae31"
+    },
+    "lib/widgets/shared/glass_isolation_scope.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/shared/glass_isolation_scope.dart",
+      "sha256": "c965083cad411375eb408814a5a20651a4c311858476422067d9d3c5cf690953",
+      "git_blob": "4b71764cd650aa1d5a030d05589b06df5ff56c27"
+    },
+    "lib/widgets/shared/glass_motion_scope.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/shared/glass_motion_scope.dart",
+      "sha256": "10be7c1b65cad1aa0817aa7b00cd65876906486cd0fafcc1ea3085d6394ad4fb",
+      "git_blob": "a75ab96c7201e55884f96de0efc91cae1b43eec7"
+    },
+    "lib/widgets/shared/glass_page.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/shared/glass_page.dart",
+      "sha256": "0175add4b972303e98a841fe0753430194fb71923a45829c122f18351a7981a9",
+      "git_blob": "c2b63026857274ff90af6be4b49f471b40888a53"
+    },
+    "lib/widgets/shared/glass_scroll_edge_effect.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/shared/glass_scroll_edge_effect.dart",
+      "sha256": "2ec7dc1ef00c5fcc75c67d84be34229a28d360d8c5199504976159daf3ef48a6",
+      "git_blob": "cbe382e2d4a00537fd54f0d1ad86dbd8785aba9c"
+    },
+    "lib/widgets/shared/inherited_liquid_glass.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/shared/inherited_liquid_glass.dart",
+      "sha256": "03f60f070403fb966270d598f1539feff3ab6db781328bb0f70d801a327817a6",
+      "git_blob": "ed1ef43c396aaa374e2a1856d7bb1d6d04ee08b1"
+    },
+    "lib/widgets/shared/lightweight_liquid_glass.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/shared/lightweight_liquid_glass.dart",
+      "sha256": "75f47155fb0e44e452ce491770dd668741ee7901f2bf85b750db978431b0f2fe",
+      "git_blob": "62d9c176014e797a268eeca4764d201ff3159f8e"
+    },
+    "lib/widgets/shared/liquid_shape_shader_geometry.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/shared/liquid_shape_shader_geometry.dart",
+      "sha256": "e4b6f38a0d299ea21f314754ee1fd96dee92881a3cba8f576bfcf4fc2dffaaf4",
+      "git_blob": "475aade7aabe67bf687081a801f110f7d5398588"
+    },
+    "lib/widgets/surfaces/glass_app_bar.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/surfaces/glass_app_bar.dart",
+      "sha256": "0a7b8f48190fcb8bd0cbdd2373c59f070752846a42bdff7f8f444c536971fe31",
+      "git_blob": "266467fd920e782975cb4720a80f561ad7050e81"
+    },
+    "lib/widgets/surfaces/glass_bottom_bar.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/surfaces/glass_bottom_bar.dart",
+      "sha256": "6a97990db98ec21710a2cffcbc6d62861473be7e87dd70a057eab14a37a303dd",
+      "git_blob": "8854b36addd1bdc74f175d698a513d47ca0d5d89"
+    },
+    "lib/widgets/surfaces/glass_large_title.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/surfaces/glass_large_title.dart",
+      "sha256": "8b2a22e461c9a4a1a4fa78905c8c827cc0611270435ca4fdd1ca7d2283e3271d",
+      "git_blob": "0a5935716b7d064569994661f4c6d1bfed75af5a"
+    },
+    "lib/widgets/surfaces/glass_scaffold.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/surfaces/glass_scaffold.dart",
+      "sha256": "9e87e8088185f930911ff3bb3b29c19e0493ba182e46e327b54fc0808aae596a",
+      "git_blob": "737156c1c61435f2d6dc90e3145a0727323b9347"
+    },
+    "lib/widgets/surfaces/glass_searchable_bottom_bar.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/surfaces/glass_searchable_bottom_bar.dart",
+      "sha256": "237a9f785497cb0ccc3fc9d057b975cacbe00156246243f821ab5b0b1f1d3f03",
+      "git_blob": "2e72cd08c4ad8c72108a2cad3fb9ca208401da40"
+    },
+    "lib/widgets/surfaces/glass_tab_bar.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/surfaces/glass_tab_bar.dart",
+      "sha256": "769fb7dd992db8c65b7ddebff1cbd2f9f4b581e118bc08d3eb2b142ccb58d01e",
+      "git_blob": "098aee4958b515711b9e63e2f2dc98f876cc076c"
+    },
+    "lib/widgets/surfaces/glass_toolbar.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/surfaces/glass_toolbar.dart",
+      "sha256": "a4dd7ac29790599d1d7e6d9c24193f53d6997a5e65e147f45db88ab35f7e5c59",
+      "git_blob": "af6ba9c257ef976d002678a37e16cdd4139874e9"
+    },
+    "lib/widgets/surfaces/shared/glass_search_bar_config.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/surfaces/shared/glass_search_bar_config.dart",
+      "sha256": "27816f1c157f3ad67ca9046a637a8a622008ca0479c4b6bf523124c43a84eaa4",
+      "git_blob": "9203f0dd1a926c8d014d3ad9e32e16939dc548cd"
+    },
+    "lib/widgets/surfaces/shared/tab_bar_bottom_internal.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/surfaces/shared/tab_bar_bottom_internal.dart",
+      "sha256": "2c88f18192d1398f26ba225e712b0db2adf5145b4ab9e43c6fbd669edecf6e78",
+      "git_blob": "9df76410951780764bc928029a1ea194923c62b7"
+    },
+    "lib/widgets/surfaces/shared/tab_bar_bottom_layout.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/surfaces/shared/tab_bar_bottom_layout.dart",
+      "sha256": "348f95a0921feb0c2eb77ddbca307da41be03614e7e8a340b96d7a8b4b80a39c",
+      "git_blob": "083e9ecf24ae74225d2078a1a7822b04b68dae5b"
+    },
+    "lib/widgets/surfaces/shared/tab_bar_drag_gesture_mixin.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/surfaces/shared/tab_bar_drag_gesture_mixin.dart",
+      "sha256": "8f68364aa58341d31110a50c654654a6c86bbf447b9cf29d66ab1a76cb5e4766",
+      "git_blob": "04e3193354c9ec0519334eba711969cb2d80692d"
+    },
+    "lib/widgets/surfaces/shared/tab_bar_layout_utils.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/surfaces/shared/tab_bar_layout_utils.dart",
+      "sha256": "d90efd0d56966597becc6d740fe3c9706aea5e27e7bc19f9fd0b590354a8d901",
+      "git_blob": "ea9cf4a1fecb7a463a3d13e6fa08acb92c6d2070"
+    },
+    "lib/widgets/surfaces/shared/tab_bar_searchable_controller.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/surfaces/shared/tab_bar_searchable_controller.dart",
+      "sha256": "65c0a26ab8d0f789b77539f2f3003a9fbe3da805bb04203cce3168a1af40dac6",
+      "git_blob": "dc220ed2255ac3b7543f557a6395790c5ff1e24a"
+    },
+    "lib/widgets/surfaces/shared/tab_bar_searchable_internal.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/surfaces/shared/tab_bar_searchable_internal.dart",
+      "sha256": "62aa792456f1ada11738d83664595b9a0b8f266aa1dedaf1a23874fef19cfbac",
+      "git_blob": "f71191668f41054fc4a0f2cba72dcbddf4202915"
+    },
+    "lib/widgets/surfaces/shared/tab_bar_searchable_layout.dart": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/lib/widgets/surfaces/shared/tab_bar_searchable_layout.dart",
+      "sha256": "fceb39dda7d2e80a67ca8e252df42908300a0ad16bdff764c1e85fa2fdc423f6",
+      "git_blob": "4bc32638f55b7c109005020df1d8024ba7c4fd3d"
+    },
+    "pubspec.yaml": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/pubspec.yaml",
+      "sha256": "03cbdbcc83ea8f1cbb4fb594f81ba050063f6d2afcbf5a9d5b1046fd7d189965",
+      "git_blob": "ad31ca23884ae267a8b691dbf418d142aa562a65"
+    },
+    "shaders/displacement_encoding.glsl": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/shaders/displacement_encoding.glsl",
+      "sha256": "2f11e3b58dadd31635381e68a33cba2b985b48fd21c727c4d2753c63c3396acc",
+      "git_blob": "0f150323fa329148041b2ffde68769028afdd782"
+    },
+    "shaders/interactive_indicator.frag": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/shaders/interactive_indicator.frag",
+      "sha256": "e77cb5f72dc3c692dfc9c953dd6b3af7986c706551a920dfc1c5702a9d85bfa4",
+      "git_blob": "4abc64766f68ac4d7c9b89d5599e0185cc52ce90"
+    },
+    "shaders/lightweight_glass.frag": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/shaders/lightweight_glass.frag",
+      "sha256": "eacdbd7a247cacac8e99ab304cca3872e4ee34bab57fa670fb4f5729e77696b4",
+      "git_blob": "5ceb38d48bf8467f5094e0a19b17bd0a687868c3"
+    },
+    "shaders/liquid_glass_final_render.frag": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/shaders/liquid_glass_final_render.frag",
+      "sha256": "3f0b3d76d77c89d67f92d46003c2e519aa0eff2cf7532e98c7a47e84a17144f3",
+      "git_blob": "cd48a9f81189765a25a0f7a9b1ffa11250976489"
+    },
+    "shaders/liquid_glass_geometry_blended.frag": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/shaders/liquid_glass_geometry_blended.frag",
+      "sha256": "08c91241e08e83055edf9712097e13c82e7a2634f5efc71cda95784661ff4f77",
+      "git_blob": "468a73020c79b59c413735ce5adf9f64a748e1c3"
+    },
+    "shaders/render.glsl": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/shaders/render.glsl",
+      "sha256": "78ef35c6146d613f265977408fc26b7ccdd6d1ac5c337938d460a208c47b6cb7",
+      "git_blob": "6e2c2f676bf3077c25884cd7245d8695b221cf85"
+    },
+    "shaders/sdf.glsl": {
+      "url": "https://raw.githubusercontent.com/AimesSoft/NipaPlay-Reload/c26e1f9947e3091b400b07ec2d5558a617bb38ad/packages/liquid_glass_widgets/shaders/sdf.glsl",
+      "sha256": "cfb5498b2690d8865586e4a47c1b53e7a3a4b33e971ea8624b56a31bedc963f8",
+      "git_blob": "b7f4150bd0cc606d219dab18a71a32e7a1db2c9c"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+--- a/libavcodec/mediacodec.c
++++ b/libavcodec/mediacodec.c
+@@ -35,6 +35,24 @@
+ 
+ #include "ffjni.h"
+ #include "mediacodecdec_common.h"
++
++int av_mediacodec_yingyu_buffer_current(AVMediaCodecBuffer *buffer)
++{
++    if (!buffer || !buffer->ctx)
++        return AVERROR(EINVAL);
++    return buffer->ctx->delay_flush ||
++           buffer->serial == atomic_load(&buffer->ctx->serial);
++}
++
++int av_mediacodec_yingyu_buffer_pts(AVMediaCodecBuffer *buffer, int64_t *pts_us)
++{
++    if (!buffer || !pts_us || atomic_load(&buffer->released) ||
++        (!buffer->ctx->delay_flush &&
++         buffer->serial != atomic_load(&buffer->ctx->serial)))
++        return AVERROR(EINVAL);
++    *pts_us = buffer->pts;
++    return 0;
++}
+ 
+ AVMediaCodecContext *av_mediacodec_alloc_context(void)
+ {
+@@ -121,6 +139,16 @@
+ 
+ #include <stdlib.h>
+ 
++int av_mediacodec_yingyu_buffer_current(AVMediaCodecBuffer *buffer)
++{
++    return AVERROR(ENOSYS);
++}
++
++int av_mediacodec_yingyu_buffer_pts(AVMediaCodecBuffer *buffer, int64_t *pts_us)
++{
++    return AVERROR(ENOSYS);
++}
++
+ AVMediaCodecContext *av_mediacodec_alloc_context(void)
+ {
+     return NULL;

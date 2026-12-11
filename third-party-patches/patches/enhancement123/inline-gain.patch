@@ -1,0 +1,19 @@
+--- a/mpv/video/out/gpu/yingyu_dolby_enhance.h
++++ b/mpv/video/out/gpu/yingyu_dolby_enhance.h
+@@ -6,6 +6,7 @@
+ #include <libavutil/mem.h>
+ #include <libplacebo/shaders/custom.h>
+ #include "yingyu_pointwise.h"
++#include "yingyu_p7_pointwise.h"
+ 
+ struct yy_dolby_enhance {
+     struct pl_hook hook;
+@@ -70,6 +71,8 @@
+     bool known = false;
+     for (int i = 0; i < MP_ARRAY_SIZE(yy_pointwise_hashes); i++)
+         known |= memcmp(hash, yy_pointwise_hashes[i], sizeof(hash)) == 0;
++    for (int i = 0; i < MP_ARRAY_SIZE(yy_p7_pointwise_hashes); i++)
++        known |= memcmp(hash, yy_p7_pointwise_hashes[i], sizeof(hash)) == 0;
+     if (!known) return NULL;
+     struct bstr prefix, rest;
+     if (!bstr_split_tok(body,

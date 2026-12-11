@@ -1,0 +1,40 @@
+--- a/player/command.c
++++ b/player/command.c
+@@ -2005,6 +2005,8 @@
+         {"demux-crop-y",SUB_PROP_INT(p.crop.y0), .unavailable = !has_crop},
+         {"demux-crop-w",SUB_PROP_INT(mp_rect_w(p.crop)), .unavailable = !has_crop},
+         {"demux-crop-h",SUB_PROP_INT(mp_rect_h(p.crop)), .unavailable = !has_crop},
++        {"dolby-vision-profile", SUB_PROP_INT(p.dv_profile), .unavailable = !p.dv_profile},
++        {"dolby-vision-level", SUB_PROP_INT(p.dv_level), .unavailable = !p.dv_level},
+         {"demux-channel-count", SUB_PROP_INT(p.channels.num),
+                         .unavailable = !p.channels.num},
+         {"demux-channels", SUB_PROP_STR(mp_chmap_to_str(&p.channels)),
+@@ -2080,6 +2082,20 @@
+     }
+     return m_property_read_list(action, arg, mpctx->num_tracks,
+                                 get_track_entry, mpctx);
++}
++
++// During on_preloaded, current_track is not assigned yet. Use the same
++// selector as loadfile, including explicit vid/default flags and disabled video.
++static int property_yingyu_preloaded_dovi(void *ctx, struct m_property *prop,
++                                         int action, void *arg)
++{
++    struct MPContext *mpctx = ctx;
++    if (!mpctx->opts->stream_auto_sel || mpctx->lavfi)
++        return M_PROPERTY_UNAVAILABLE;
++    struct track *track = select_default_track(mpctx, 0, STREAM_VIDEO);
++    if (!track || !track->stream || !track->stream->codec->dv_profile)
++        return M_PROPERTY_UNAVAILABLE;
++    return m_property_int_ro(action, arg, track->stream->codec->dv_profile);
+ }
+ 
+ static int property_current_tracks(void *ctx, struct m_property *prop,
+@@ -3905,6 +3921,7 @@
+     {"chapter-list", mp_property_list_chapters},
+     {"track-list", property_list_tracks},
+     {"current-tracks", property_current_tracks},
++    {"yingyu-preloaded-dolby-vision-profile", property_yingyu_preloaded_dovi},
+     {"edition-list", property_list_editions},
+ 
+     {"playlist", mp_property_playlist},

@@ -1,0 +1,100 @@
+--- a/sub/sd_lavc.c
++++ b/sub/sd_lavc.c
+@@ -56,6 +56,8 @@
+ };
+ 
+ struct sd_lavc_priv {
++    float yingyu_sub_position;
++    bool yingyu_sub_position_valid;
+     AVCodecContext *avctx;
+     AVPacket *avpkt;
+     AVRational pkt_timebase;
+@@ -407,15 +409,15 @@
+            part->y >= screen_h / 2;
+ }
+ 
+-static void yingyu_subtitle_screen_position(struct sub_bitmaps *bitmaps,
++static float yingyu_subtitle_screen_position(struct sub_bitmaps *bitmaps,
+                                            struct mp_osd_res screen,
+-                                           float native_position)
++                                           float native_position, bool below_picture)
+ {
+     if (!bitmaps || !bitmaps->parts || bitmaps->num_parts <= 0 ||
+         bitmaps->num_parts > 4096 || screen.w <= 0 || screen.h <= 0 ||
+         screen.w > 16384 || screen.h > 16384 ||
+         !isfinite(native_position) || native_position < 0 || native_position > 100)
+-        return;
++        return NAN;
+     int64_t top = INT64_MAX, bottom = INT64_MIN;
+     for (int i = 0; i < bitmaps->num_parts; i++) {
+         const struct sub_bitmap *part = &bitmaps->parts[i];
+@@ -424,25 +426,36 @@
+             bottom = MPMAX(bottom, (int64_t)part->y + part->dh);
+         }
+     }
+-    if (top == INT64_MAX) return;
++    if (top == INT64_MAX) return NAN;
+     const int margin = MPMAX(2, screen.h / 40);
+     const int64_t height = bottom - top;
+     const int64_t travel = (int64_t)screen.h - 2 * margin - height;
+     // An oversized composition is not silently cropped or rescaled.
+-    if (height <= 0 || travel < 0) return;
+-    const int64_t target = margin + llround(travel * native_position / 100.0);
++    if (height <= 0 || travel < 0) return NAN;
++    int64_t target = margin + llround(travel * native_position / 100.0);
++    // MPV provides the real displayed video's bottom margin after fit/crop.
++    // Clamp only the position: thin bands must not crop or resize glyphs.
++    int64_t automatic = (int64_t)screen.h - margin - height;
++    if (screen.mb > 0 && screen.mb < screen.h) {
++        const int64_t edge = (int64_t)screen.h - screen.mb + MPMAX(2, screen.h / 100);
++        automatic = MPMAX(margin, MPMIN(edge, automatic));
++    }
++    if (below_picture) target = automatic;
+     const int64_t offset = target - top;
+     for (int i = 0; i < bitmaps->num_parts; i++) {
+         struct sub_bitmap *part = &bitmaps->parts[i];
+         if (yingyu_dialogue_part(part, screen.h))
+             part->y = (int)((int64_t)part->y + offset);
+     }
++    return travel ? (float)((automatic - margin) * 100.0 / travel) : 100.0f;
+ }
+ 
+ static struct sub_bitmaps *get_bitmaps(struct sd *sd, struct mp_osd_res d,
+                                        int format, double pts)
+ {
+     struct sd_lavc_priv *priv = sd->priv;
++    priv->yingyu_sub_position = NAN;
++    priv->yingyu_sub_position_valid = false;
+     struct mp_subtitle_opts *opts = sd->opts;
+ 
+     priv->current_pts = pts;
+@@ -526,7 +539,8 @@
+     }
+ 
+     if (opts->yingyu_sub_screen)
+-        yingyu_subtitle_screen_position(res, d, opts->sub_pos);
++        priv->yingyu_sub_position = yingyu_subtitle_screen_position(res, d, opts->sub_pos, opts->yingyu_sub_below_picture);
++    priv->yingyu_sub_position_valid = isfinite(priv->yingyu_sub_position);
+ 
+     if (priv->prevret_num != res->num_parts)
+         res->change_id++;
+@@ -607,6 +621,7 @@
+ static void reset(struct sd *sd)
+ {
+     struct sd_lavc_priv *priv = sd->priv;
++    priv->yingyu_sub_position_valid = false;
+ 
+     for (int n = 0; n < MAX_QUEUE; n++)
+         clear_sub(&priv->subs[n]);
+@@ -691,6 +706,11 @@
+ {
+     struct sd_lavc_priv *priv = sd->priv;
+     switch (cmd) {
++    case SD_CTRL_YINGYU_SUB_POSITION:
++        if (!priv->yingyu_sub_position_valid)
++            return CONTROL_UNKNOWN;
++        *(float *)arg = priv->yingyu_sub_position;
++        return CONTROL_OK;
+     case SD_CTRL_SUB_STEP: {
+         double *a = arg;
+         double res = step_sub(sd, a[0], a[1]);

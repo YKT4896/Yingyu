@@ -1,0 +1,31 @@
+--- a/video/out/gpu/context.c
++++ b/video/out/gpu/context.c
+@@ -44,6 +44,8 @@
+ extern const struct ra_ctx_fns ra_ctx_dxgl;
+ extern const struct ra_ctx_fns ra_ctx_rpi;
+ extern const struct ra_ctx_fns ra_ctx_android;
++extern const struct ra_ctx_fns ra_ctx_android_hdr_pq;
++extern const struct ra_ctx_fns ra_ctx_android_hdr_hlg;
+ 
+ /* Vulkan */
+ extern const struct ra_ctx_fns ra_ctx_vulkan_wayland;
+@@ -67,6 +69,8 @@
+ // OpenGL contexts:
+ #if HAVE_EGL_ANDROID
+     &ra_ctx_android,
++    &ra_ctx_android_hdr_pq,
++    &ra_ctx_android_hdr_hlg,
+ #endif
+ #if HAVE_RPI
+     &ra_ctx_rpi,
+@@ -193,6 +197,10 @@
+     vo->probing = opts.probing;
+ 
+     for (int i = 0; i < MP_ARRAY_SIZE(contexts); i++) {
++        if ((!strcmp(contexts[i]->name, "android-hdr-pq") ||
++             !strcmp(contexts[i]->name, "android-hdr-hlg")) &&
++            (ctx_auto || strcmp(contexts[i]->name, opts.context_name) != 0))
++            continue;
+         if (contexts[i]->hidden)
+             continue;
+         if (!opts.probing && strcmp(contexts[i]->name, opts.context_name) != 0)

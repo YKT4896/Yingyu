@@ -1,0 +1,10 @@
+--- a/src/include/libplacebo/gpu.h
++++ b/src/include/libplacebo/gpu.h
+@@ -731,6 +731,7 @@
+     PL_SAMPLER_NORMAL,      // gsampler2D, gsampler3D etc.
+     PL_SAMPLER_RECT,        // gsampler2DRect
+     PL_SAMPLER_EXTERNAL,    // gsamplerExternalOES
++    PL_SAMPLER_EXTERNAL_YUV, // __samplerExternal2DY2YEXT; raw YUV, no RGB conversion
+     PL_SAMPLER_TYPE_COUNT,
+ };
+ 

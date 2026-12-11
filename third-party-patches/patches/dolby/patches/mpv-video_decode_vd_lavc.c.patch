@@ -1,0 +1,50 @@
+--- a/video/decode/vd_lavc.c
++++ b/video/decode/vd_lavc.c
+@@ -71,6 +71,8 @@
+ 
+ struct vd_lavc_params {
+     bool fast;
++    bool yingyu_dovi_mapping;
++    bool yingyu_disc_pts;
+     int film_grain;
+     bool show_all;
+     int skip_loop_filter;
+@@ -105,6 +107,8 @@
+ const struct m_sub_options vd_lavc_conf = {
+     .opts = (const m_option_t[]){
+         {"vd-lavc-fast", OPT_BOOL(fast)},
++        {"vd-lavc-yingyu-dovi", OPT_BOOL(yingyu_dovi_mapping)},
++        {"vd-lavc-yingyu-disc-pts", OPT_BOOL(yingyu_disc_pts)},
+         {"vd-lavc-film-grain", OPT_CHOICE(film_grain,
+             {"auto", -1}, {"cpu", 0}, {"gpu", 1})},
+         {"vd-lavc-show-all", OPT_BOOL(show_all)},
+@@ -811,6 +815,29 @@
+ #endif
+ 
+     mp_set_avopts(vd->log, avctx, lavc_param->avopts);
++    // The active output controls this capability; arbitrary avopts cannot
++    // turn an RGB-converting Surface or copying decoder into raw Dolby YUV.
++    if (av_opt_find(avctx, "yingyu_dovi_raw", NULL, 0, AV_OPT_SEARCH_CHILDREN)) {
++        av_opt_set_int(avctx, "yingyu_dovi_mapping", lavc_param->yingyu_dovi_mapping,
++                       AV_OPT_SEARCH_CHILDREN);
++        bool raw = false;
++        if (ctx->vo && strcmp(ctx->vo->driver->name, "gpu-next") == 0 &&
++            ctx->use_hwdec && !ctx->hwdec.copying && ctx->hwdec_devs &&
++            ctx->hwdec.lavc_device == AV_HWDEVICE_TYPE_MEDIACODEC) {
++            struct mp_hwdec_ctx *hw = hwdec_devices_get_by_imgfmt(
++                ctx->hwdec_devs, IMGFMT_MEDIACODEC);
++            raw = hw && hw->yingyu_raw_dovi_capable;
++        }
++        av_opt_set_int(avctx, "yingyu_dovi_raw", raw, AV_OPT_SEARCH_CHILDREN);
++        // Only the selected copying MediaCodec decoder accepts this option.
++        // Software fallback and Surface/raw Dolby keep their existing path.
++        bool disc_pts = lavc_param->yingyu_disc_pts &&
++                        !lavc_param->yingyu_dovi_mapping &&
++                        ctx->use_hwdec && ctx->hwdec.copying &&
++                        ctx->hwdec.lavc_device == AV_HWDEVICE_TYPE_MEDIACODEC;
++        av_opt_set_int(avctx, "yingyu_disc_pts", disc_pts,
++                       AV_OPT_SEARCH_CHILDREN);
++    }
+ 
+     // Do this after the above avopt handling in case it changes values
+     ctx->skip_frame = avctx->skip_frame;

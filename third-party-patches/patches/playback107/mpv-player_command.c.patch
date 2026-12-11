@@ -1,0 +1,24 @@
+--- a/player/command.c
++++ b/player/command.c
+@@ -2932,6 +2932,21 @@
+ {
+     MPContext *mpctx = ctx;
+     struct MPOpts *opts = mpctx->opts;
++    // Bitmap geometry is cached under dec_sub's existing lock, never decoded
++    // here. Only automatic placement reads the effective current position.
++    if (opts->subs_rend->yingyu_sub_below_picture &&
++        (action == M_PROPERTY_GET || action == M_PROPERTY_PRINT)) {
++        struct track *track = mpctx->current_track[0][STREAM_SUB];
++        float position;
++        if (track && track->d_sub &&
++            sub_control(track->d_sub, SD_CTRL_YINGYU_SUB_POSITION, &position) > 0) {
++            if (action == M_PROPERTY_GET)
++                *(float *)arg = position;
++            else
++                *(char **)arg = talloc_asprintf(NULL, "%4.2f%%/100", position);
++            return M_PROPERTY_OK;
++        }
++    }
+     if (action == M_PROPERTY_PRINT) {
+         *(char **)arg = talloc_asprintf(NULL, "%4.2f%%/100", opts->subs_rend->sub_pos);
+         return M_PROPERTY_OK;

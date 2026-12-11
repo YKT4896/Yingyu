@@ -1,0 +1,10 @@
+--- a/video/mp_image.h
++++ b/video/mp_image.h
+@@ -47,6 +47,7 @@
+     int w, h;                   // image dimensions
+     int p_w, p_h;               // define pixel aspect ratio (undefined: 0/0)
+     bool force_window;          // fake image created by handle_force_window
++    bool yingyu_dovi_raw;       // valid RPU that can be mapped without an enhancement layer
+     struct mp_colorspace color;
+     enum mp_chroma_location chroma_location;
+     // The image should be rotated clockwise (0-359 degrees).

@@ -1,0 +1,64 @@
+--- a/demux/demux_lavf.c
++++ b/demux/demux_lavf.c
+@@ -1369,27 +1369,43 @@
+     // decode/discard. No timestamps, stream discovery, or track choices change.
+     int r = -1;
+     int64_t indexed_pos = -1;
+-    if (!(flags & (SEEK_FORWARD | SEEK_FACTOR)) && !priv->any_ts_fixed &&
+-        priv->linearize_ts <= 0 && priv->stream && priv->pb &&
+-        !strcmp(priv->avif->name, "mpegts") &&
+-        !(priv->avif_flags & AVFMT_NO_BYTE_SEEK)) {
+-        int video_pid = -1, video_count = 0;
+-        for (unsigned n = 0; n < priv->avfc->nb_streams; n++) {
+-            AVStream *st = priv->avfc->streams[n];
+-            if (st->codecpar->codec_type == AVMEDIA_TYPE_VIDEO) {
++    const char *index = priv->opts->yingyu_disc_index;
++    if (index && index[0] && priv->stream && priv->stream->url &&
++        strncmp(priv->stream->url, "yingyu-disc://", 14) == 0) {
++        const char *fallback = "seek-mode";
++        if (!(flags & (SEEK_FORWARD | SEEK_FACTOR)) && !priv->any_ts_fixed &&
++            priv->linearize_ts <= 0 && priv->pb &&
++            !strcmp(priv->avif->name, "mpegts") &&
++            !(priv->avif_flags & AVFMT_NO_BYTE_SEEK)) {
++            int video_pid = -1, selected_pid = -1;
++            unsigned video_count = 0, selected_count = 0;
++            for (unsigned n = 0; n < priv->avfc->nb_streams; n++) {
++                AVStream *st = priv->avfc->streams[n];
++                if (st->codecpar->codec_type != AVMEDIA_TYPE_VIDEO)
++                    continue;
+                 video_pid = st->id;
+                 video_count++;
++                if (n < priv->num_streams && priv->streams[n] && priv->streams[n]->sh &&
++                    demux_stream_is_selected(priv->streams[n]->sh)) {
++                    selected_pid = st->id;
++                    selected_count++;
++                }
+             }
+-        }
+-        if (video_count == 1 && yd_index_offset(priv->opts->yingyu_disc_index,
+-                priv->stream->url, video_pid, stream_get_size(priv->stream),
+-                seek_pts, &indexed_pos)) {
+-            r = av_seek_frame(priv->avfc, -1, indexed_pos, AVSEEK_FLAG_BYTE);
+-            // FFmpeg n6.0's byte-seek path does not propagate avio_seek errors.
+-            if (r >= 0 && avio_tell(priv->pb) != indexed_pos) r = -1;
+-            if (r >= 0)
+-                MP_VERBOSE(demuxer, "Yingyu CLPI indexed landing; exact decode retained.\n");
+-        }
++            if (video_count != 1)
++                video_pid = selected_count == 1 ? selected_pid : -1;
++            fallback = video_pid > 0 ? "index-match" : "video-selection";
++            if (video_pid > 0 && yd_index_offset(index, priv->stream->url,
++                    video_pid, stream_get_size(priv->stream), seek_pts, &indexed_pos)) {
++                r = av_seek_frame(priv->avfc, -1, indexed_pos, AVSEEK_FLAG_BYTE);
++                // FFmpeg n6.0's byte-seek path does not propagate avio_seek errors.
++                if (r >= 0 && avio_tell(priv->pb) != indexed_pos) r = -1;
++                fallback = "byte-position";
++                if (r >= 0)
++                    MP_VERBOSE(demuxer, "Yingyu CLPI indexed landing; exact decode retained.\n");
++            }
++        }
++        if (r < 0)
++            MP_VERBOSE(demuxer, "Yingyu CLPI timestamp fallback: %s.\n", fallback);
+     }
+     if (r < 0)
+         r = av_seek_frame(priv->avfc, seek_stream, seek_pts_av, avsflags);

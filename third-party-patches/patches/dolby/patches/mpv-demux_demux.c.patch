@@ -1,0 +1,61 @@
+--- a/demux/demux.c
++++ b/demux/demux.c
+@@ -93,6 +93,7 @@
+         {"cache", OPT_CHOICE(enable_cache,
+             {"no", 0}, {"auto", -1}, {"yes", 1})},
+         {"cache-on-disk", OPT_BOOL(disk_cache)},
++        {"demuxer-yingyu-cache-av-min", OPT_BOOL(yingyu_cache_av_min)},
+         {"demuxer-readahead-secs", OPT_DOUBLE(min_secs), M_RANGE(0, DBL_MAX)},
+         {"demuxer-hysteresis-secs", OPT_DOUBLE(hyst_secs), M_RANGE(0, DBL_MAX)},
+         {"demuxer-max-bytes", OPT_BYTE_SIZE(max_bytes),
+@@ -4491,6 +4492,12 @@
+         .byte_level_seeks = in->byte_level_seeks,
+         .file_cache_bytes = in->cache ? demux_cache_get_size(in->cache) : -1,
+     };
++    // Do not combine the latest end from one track with another track's
++    // read position. Keep the shortest selected, eager A/V duration instead.
++    // No packet timestamp, read-ahead budget, idle or EOF semantics change.
++    struct yingyu_cache_ts { double reader, end, duration; } av_cache[STREAM_TYPE_COUNT];
++    for (int n = 0; n < STREAM_TYPE_COUNT; n++)
++        av_cache[n] = (struct yingyu_cache_ts){MP_NOPTS_VALUE, MP_NOPTS_VALUE, -1};
+     bool any_packets = false;
+     for (int n = 0; n < in->num_streams; n++) {
+         struct demux_stream *ds = in->streams[n]->ds;
+@@ -4499,6 +4506,18 @@
+             r->ts_reader = MP_PTS_MAX(r->ts_reader, ds->base_ts);
+             r->ts_end = MP_PTS_MAX(r->ts_end, ds->queue->last_ts);
+             any_packets |= !!ds->reader_head;
++            if (demuxer->opts->yingyu_cache_av_min &&
++                (ds->type == STREAM_VIDEO || ds->type == STREAM_AUDIO) &&
++                !ds->still_image) {
++                double reader = ds->base_ts, end = ds->queue->last_ts;
++                double duration = reader != MP_NOPTS_VALUE && reader <= end
++                                  ? end - reader : -1;
++                if (!ds->reader_head && !ds->eof)
++                    duration = 0;
++                if (duration >= 0 && (av_cache[ds->type].duration < 0 ||
++                                     duration < av_cache[ds->type].duration))
++                    av_cache[ds->type] = (struct yingyu_cache_ts){reader, end, duration};
++            }
+         }
+         r->fw_bytes += get_forward_buffered_bytes(ds);
+     }
+@@ -4508,6 +4527,18 @@
+     r->ts_end = MP_ADD_PTS(r->ts_end, in->ts_offset);
+     if (r->ts_reader != MP_NOPTS_VALUE && r->ts_reader <= r->ts_end)
+         r->ts_duration = r->ts_end - r->ts_reader;
++    if (demuxer->opts->yingyu_cache_av_min) {
++        double shortest = -1;
++        for (int n = 0; n < STREAM_TYPE_COUNT; n++) {
++            if (av_cache[n].duration >= 0 &&
++                (shortest < 0 || av_cache[n].duration < shortest)) {
++                shortest = av_cache[n].duration;
++                r->ts_reader = MP_ADD_PTS(av_cache[n].reader, in->ts_offset);
++                r->ts_end = MP_ADD_PTS(av_cache[n].end, in->ts_offset);
++            }
++        }
++        r->ts_duration = shortest;
++    }
+     if (in->seeking || !any_packets)
+         r->ts_duration = 0;
+     for (int n = 0; n < MPMIN(in->num_ranges, MAX_SEEK_RANGES); n++) {

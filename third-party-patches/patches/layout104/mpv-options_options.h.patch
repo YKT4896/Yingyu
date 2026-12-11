@@ -1,0 +1,10 @@
+--- a/options/options.h
++++ b/options/options.h
+@@ -93,6 +93,7 @@
+     bool stretch_image_subs;
+     bool yingyu_sub_screen;
+     bool yingyu_sub_below_picture;
++    float yingyu_sub_layout;
+     bool image_subs_video_res;
+     bool sub_fix_timing;
+     bool sub_scale_by_window;

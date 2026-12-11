@@ -1,0 +1,19 @@
+--- a/player/client.c
++++ b/player/client.c
+@@ -365,8 +365,14 @@
+     pthread_mutex_unlock(&ctx->lock);
+     pthread_mutex_lock(&ctx->wakeup_lock);
+     if (!ctx->need_wakeup) {
+-        struct timespec ts = mp_time_us_to_realtime(end);
+-        r = pthread_cond_timedwait(&ctx->wakeup, &ctx->wakeup_lock, &ts);
++        // A zero/expired client poll must not enter a kernel condition wait.
++        // Keep the wakeup lock/need_wakeup handshake intact to avoid lost events.
++        if (end <= mp_time_us()) {
++            r = ETIMEDOUT;
++        } else {
++            struct timespec ts = mp_time_us_to_realtime(end);
++            r = pthread_cond_timedwait(&ctx->wakeup, &ctx->wakeup_lock, &ts);
++        }
+     }
+     if (r == 0)
+         ctx->need_wakeup = false;

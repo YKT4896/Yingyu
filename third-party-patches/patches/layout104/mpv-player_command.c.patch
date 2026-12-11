@@ -1,0 +1,42 @@
+--- a/player/command.c
++++ b/player/command.c
+@@ -3882,6 +3882,31 @@
+     return m_property_int_ro(action, arg, track->stream->codec->dv_profile);
+ }
+ 
++/* A cached geometry query under the existing decoder lock. Unknown stays
++ * unavailable; never substitute sub-pos=100 for an authored bitmap baseline. */
++static int property_yingyu_subtitle_position(void *ctx, struct m_property *prop,
++                                          int action, void *arg)
++{
++    MPContext *mpctx = ctx;
++    if (action == M_PROPERTY_GET_TYPE) {
++        *(struct m_option *)arg = (struct m_option){.type = CONF_TYPE_FLOAT};
++        return M_PROPERTY_OK;
++    }
++    if (action != M_PROPERTY_GET && action != M_PROPERTY_PRINT)
++        return M_PROPERTY_NOT_IMPLEMENTED;
++    struct track *track = mpctx->current_track[0][STREAM_SUB];
++    float query[2] = {mpctx->opts->subs_rend->yingyu_sub_layout, NAN};
++    if (!track || !track->d_sub ||
++        sub_control(track->d_sub, SD_CTRL_YINGYU_SUB_POSITION_LAYOUT, query) <= 0 ||
++        !isfinite(query[1]))
++        return M_PROPERTY_UNAVAILABLE;
++    if (action == M_PROPERTY_GET)
++        *(float *)arg = query[1];
++    else
++        *(char **)arg = talloc_asprintf(NULL, "%f", query[1]);
++    return M_PROPERTY_OK;
++}
++
+ static const struct m_property mp_properties_base[] = {
+     // General
+     {"pid", mp_property_pid},
+@@ -4019,6 +4044,7 @@
+     {"sub-delay", mp_property_sub_delay},
+     {"sub-speed", mp_property_sub_speed},
+     {"sub-pos", mp_property_sub_pos},
++    {"yingyu-subtitle-position", property_yingyu_subtitle_position},
+     {"sub-ass-extradata", mp_property_sub_ass_extradata},
+     {"sub-text", mp_property_sub_text,
+         .priv = (void *)&(const int){SD_TEXT_TYPE_PLAIN}},

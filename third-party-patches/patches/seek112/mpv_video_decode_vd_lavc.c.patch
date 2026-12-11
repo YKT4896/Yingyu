@@ -1,0 +1,47 @@
+--- a/mpv/video/decode/vd_lavc.c
++++ b/mpv/video/decode/vd_lavc.c
+@@ -194,6 +194,8 @@
+ 
+     bool intra_only;
+     int framedrop_flags;
++    double copy_seek_target;
++    bool copy_seek_target_valid;
+ 
+     bool hw_probing;
+     struct demux_packet **sent_packets;
+@@ -1123,6 +1125,16 @@
+     if (!avctx)
+         return;
+ 
++    // Default is disabled. This private option exists only in our pinned
++    // MediaCodec decoder and is ignored for every other decoder/output method.
++    if (ctx->use_hwdec && strcmp(ctx->hwdec.method_name, "mediacodec-copy") == 0) {
++        int64_t target = AV_NOPTS_VALUE;
++        if (ctx->copy_seek_target_valid && isfinite(ctx->copy_seek_target) &&
++            ctx->copy_seek_target > -9e12 && ctx->copy_seek_target < 9e12)
++            target = llrint(ctx->copy_seek_target * 1000000.0);
++        av_opt_set_int(avctx->priv_data, "yingyu_copy_seek_target_us", target, 0);
++    }
++
+     int drop = ctx->framedrop_flags;
+     if (drop == 1) {
+         avctx->skip_frame = opts->framedrop;    // normal framedrop
+@@ -1356,6 +1368,10 @@
+ {
+     vd_ffmpeg_ctx *ctx = vd->priv;
+     switch (cmd) {
++    case VDCTRL_SET_COPY_SEEK_TARGET:
++        ctx->copy_seek_target = *(double *)arg;
++        ctx->copy_seek_target_valid = ctx->copy_seek_target != MP_NOPTS_VALUE;
++        return CONTROL_TRUE;
+     case VDCTRL_SET_FRAMEDROP:
+         ctx->framedrop_flags = *(int *)arg;
+         return CONTROL_TRUE;
+@@ -1404,6 +1420,7 @@
+ 
+     ctx->state = (struct lavc_state){0};
+     ctx->framedrop_flags = 0;
++    ctx->copy_seek_target_valid = false;
+ }
+ 
+ static void destroy(struct mp_filter *vd)
