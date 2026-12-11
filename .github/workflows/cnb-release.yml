@@ -22,7 +22,7 @@ concurrency:
 jobs:
   sync:
     if: >-
-      (github.repository == 'YKT4896/Yingyu' && startsWith(inputs.tag || github.event.release.tag_name, 'v')) ||
+      (github.repository == 'YKT4896/Yingyu' && (startsWith(inputs.tag || github.event.release.tag_name, 'v') || startsWith(inputs.tag || github.event.release.tag_name, 'yingyu-beta.'))) ||
       (github.repository == 'YKT4896/Yingyu-Test' && startsWith(inputs.tag || github.event.release.tag_name, 'yingyu-beta.'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
