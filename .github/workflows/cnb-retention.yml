@@ -1,0 +1,44 @@
+name: Prune CNB releases
+
+# Keeps the CNB mirror inside the agreed retention policy:
+#   formal channel -> newest 5 releases
+#   beta channel   -> newest 10 releases, nothing older than 180 days
+# Releases are removed, git tags are kept. The scheduled run deletes; a manual
+# run only previews unless `apply` is set to true.
+
+on:
+  schedule:
+    # 19:10 UTC = 03:10 Asia/Shanghai
+    - cron: "10 19 * * *"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "true = 真正删除；false = 只预演"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cnb-retention
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prune CNB releases
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_RELEASE_TOKEN }}
+        run: |
+          ARGS=""
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            ARGS="--apply"
+          elif [ "${{ inputs.apply }}" = "true" ]; then
+            ARGS="--apply"
+          fi
+          echo "mode: ${ARGS:-dry-run}"
+          python scripts/prune_cnb_releases.py $ARGS
