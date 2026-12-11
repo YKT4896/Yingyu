@@ -4,7 +4,7 @@
 
 # Yingyu · 映屿
 
-### 面向 Android 与 Windows 的原生第三方 Emby 影院播放器
+### 面向 Android 与 Windows 的原生第三方 Emby / Jellyfin / WebDAV 影院播放器
 
 基于 MPV 内核，原画直出不转码，带来纯净流畅的跨端观影体验
 
@@ -117,7 +117,7 @@ Android 8.0+（手机 / 平板，仅 arm64） / Windows 10 / 11（x64） · 免�
 
 **开始使用**
 
-打开映屿，添加你有权访问的 Emby 服务器地址并登录账号，即可浏览媒体库与开始播放。
+打开映屿，添加你有权访问的 Emby、Jellyfin 服务器地址或 WebDAV 目录并连接，即可浏览媒体库与开始播放。
 
 ## 💖 赞助
 
@@ -136,4 +136,4 @@ Android 8.0+（手机 / 平板，仅 arm64） / Windows 10 / 11（x64） · 免�
 
 本项目为**免费软件，自研源码不公开（专有）**。所含第三方开源组件遵循各自许可证，其修改补丁与上游来源见 [third-party-patches](third-party-patches/README.md)；完整第三方通知见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-映屿仅提供独立第三方 Emby 客户端软件，不提供任何服务器、账号、影视、音频、字幕或弹幕资源。请仅连接获准使用的服务，并播放你有权使用的内容。映屿与 Emby、Dolby 及相关权利人无隶属或背书关系；HDR 与杜比视界兼容处理不代表官方认证或原生直通。
+映屿仅提供独立第三方媒体客户端软件（支持 Emby、Jellyfin、WebDAV），不提供任何服务器、账号、影视、音频、字幕或弹幕资源。请仅连接获准使用的服务，并播放你有权使用的内容。映屿与 Emby、Jellyfin、Dolby 及相关权利人无隶属或背书关系；HDR 与杜比视界兼容处理不代表官方认证或原生直通。
