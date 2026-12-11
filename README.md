@@ -74,9 +74,20 @@ Android 8.0+（手机 / 平板，仅 arm64） / Windows 10 / 11（x64） · 免�
 
 ### Android 平板端
 
-![安卓平板首页](assets/screenshots/android-tablet-home.webp)
-
-![安卓平板播放界面](assets/screenshots/android-tablet-playback.webp)
+<table>
+<tr>
+<th colspan="2" align="center">平板首页</th>
+</tr>
+<tr>
+<td colspan="2" align="center"><a href="assets/screenshots/android-tablet-home.webp"><img src="assets/screenshots/android-tablet-home.webp" alt="安卓平板首页" width="100%"></a></td>
+</tr>
+<tr>
+<th colspan="2" align="center">平板播放界面</th>
+</tr>
+<tr>
+<td colspan="2" align="center"><a href="assets/screenshots/android-tablet-playback.webp"><img src="assets/screenshots/android-tablet-playback.webp" alt="安卓平板播放界面" width="100%"></a></td>
+</tr>
+</table>
 
 ### Android 手机端
 
