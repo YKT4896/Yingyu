@@ -12,7 +12,7 @@
 
 **[📦 GitHub Releases 下载](https://github.com/YKT4896/Yingyu/releases/latest)**　　**[⚡ 国内镜像下载（CNB）](https://cnb.cool/yingyu-player/downloads/-/releases)**
 
-Android 8.0+（手机 / 平板） · Windows 10 / 11（x64） · 免费无广告
+Android 8.0+（手机 / 平板，仅 arm64） / Windows 10 / 11（x64） · 免费无广告
 
 [更新日志](CHANGELOG.md) · [主要功能](#-主要功能) · [界面预览](#-界面预览) · [获取与安装](#-获取与安装) · [赞助](#-赞助) · [免责声明](#-免责声明)
 
