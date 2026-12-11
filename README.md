@@ -39,19 +39,38 @@ Android 8.0+（手机 / 平板，仅 arm64） / Windows 10 / 11（x64） · 免�
 
 ### Windows 桌面端
 
-![PC 放映厅首页](assets/screenshots/pc-home.webp)
-
-| 媒体库 | 影片详情页 |
-| :---: | :---: |
-| ![PC 媒体库](assets/screenshots/pc-library.webp) | ![PC 影片详情页](assets/screenshots/pc-detail.webp) |
-
-| 随机推荐 | 搜索界面 |
-| :---: | :---: |
-| ![PC 随机推荐](assets/screenshots/pc-random.webp) | ![PC 搜索界面](assets/screenshots/pc-search.webp) |
-
-| 搜索结果 | 播放器样式 |
-| :---: | :---: |
-| ![PC 搜索结果](assets/screenshots/pc-search-results.webp) | ![PC 播放界面](assets/screenshots/pc-playback.webp) |
+<table>
+<tr>
+<th colspan="2" align="center">放映厅首页</th>
+</tr>
+<tr>
+<td colspan="2" align="center"><a href="assets/screenshots/pc-home.webp"><img src="assets/screenshots/pc-home.webp" alt="PC 放映厅首页" width="100%"></a></td>
+</tr>
+<tr>
+<th align="center">媒体库</th>
+<th align="center">影片详情页</th>
+</tr>
+<tr>
+<td align="center"><a href="assets/screenshots/pc-library.webp"><img src="assets/screenshots/pc-library.webp" alt="PC 媒体库"></a></td>
+<td align="center"><a href="assets/screenshots/pc-detail.webp"><img src="assets/screenshots/pc-detail.webp" alt="PC 影片详情页"></a></td>
+</tr>
+<tr>
+<th align="center">随机推荐</th>
+<th align="center">搜索界面</th>
+</tr>
+<tr>
+<td align="center"><a href="assets/screenshots/pc-random.webp"><img src="assets/screenshots/pc-random.webp" alt="PC 随机推荐"></a></td>
+<td align="center"><a href="assets/screenshots/pc-search.webp"><img src="assets/screenshots/pc-search.webp" alt="PC 搜索界面"></a></td>
+</tr>
+<tr>
+<th align="center">搜索结果</th>
+<th align="center">播放器样式</th>
+</tr>
+<tr>
+<td align="center"><a href="assets/screenshots/pc-search-results.webp"><img src="assets/screenshots/pc-search-results.webp" alt="PC 搜索结果"></a></td>
+<td align="center"><a href="assets/screenshots/pc-playback.webp"><img src="assets/screenshots/pc-playback.webp" alt="PC 播放界面"></a></td>
+</tr>
+</table>
 
 ### Android 平板端
 
