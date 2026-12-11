@@ -161,7 +161,7 @@ def main():
     beta = re.fullmatch(r"yingyu-(beta\.[0-9]\.[0-9]\.[0-9]\.(?:0|[1-9][0-9]*))", tag)
     if formal and repository == FORMAL_GITHUB:
         channel, version, label = "formal", formal[1], tag
-    elif beta and repository == BETA_GITHUB:
+    elif beta and repository in (BETA_GITHUB, FORMAL_GITHUB):
         channel, version, label = "beta", beta[1], beta[1]
     else:
         raise ValueError("Tag and repository do not belong to the same Yingyu release channel")
