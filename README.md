@@ -39,15 +39,15 @@ Android 8.0+（手机 / 平板，仅 arm64） / Windows 10 / 11（x64） · 免�
 
 ### Windows 桌面端
 
-| 放映厅首页 | 媒体库 |
+![PC 放映厅首页](assets/screenshots/pc-home.webp)
+
+| 媒体库 | 影片详情页 |
 | :---: | :---: |
-| ![PC 首页](assets/screenshots/pc-home.webp) | ![PC 媒体库](assets/screenshots/pc-library.webp) |
-| **影片详情页** | **随机推荐** |
-| ![PC 影片详情页](assets/screenshots/pc-detail.webp) | ![PC 随机推荐](assets/screenshots/pc-random.webp) |
-| **搜索界面** | **搜索结果** |
-| ![PC 搜索界面](assets/screenshots/pc-search.webp) | ![PC 搜索结果](assets/screenshots/pc-search-results.webp) |
-| **演员搜索** | |
-| ![PC 演员搜索](assets/screenshots/pc-actor-search.webp) | ![PC 播放界面](assets/screenshots/pc-playback.webp) |
+| ![PC 媒体库](assets/screenshots/pc-library.webp) | ![PC 影片详情页](assets/screenshots/pc-detail.webp) |
+| **随机推荐** | **搜索界面** |
+| ![PC 随机推荐](assets/screenshots/pc-random.webp) | ![PC 搜索界面](assets/screenshots/pc-search.webp) |
+| **搜索结果** | **播放器样式** |
+| ![PC 搜索结果](assets/screenshots/pc-search-results.webp) | ![PC 播放界面](assets/screenshots/pc-playback.webp) |
 
 ### Android 平板端
 
