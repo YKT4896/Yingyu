@@ -193,8 +193,10 @@ def main():
                     raise RuntimeError(f"GitHub asset failed verification: {name}")
                 platform_packages.append(installer)
             target = packages / f"yingyu-{platform}-update-v2.json"
-            sign_manifest(platform, channel, version, tag, platform_packages,
-                          announcement(release["body"] or "", platform), key, target)
+            # Release notes are deliberately excluded from the signed manifest:
+            # editing a GitHub release body must never require re-mirroring to CNB.
+            # The manifest carries only installer identity (size/sha256) for update verification.
+            sign_manifest(platform, channel, version, tag, platform_packages, "", key, target)
             output.extend([*platform_packages, target])
         key.unlink()
         mirror = cnb_request(f"/tags/{tag}", allow_missing=True)
