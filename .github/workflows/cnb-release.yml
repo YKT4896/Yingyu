@@ -25,7 +25,7 @@ jobs:
       (github.repository == 'YKT4896/Yingyu' && (startsWith(inputs.tag || github.event.release.tag_name, 'v') || startsWith(inputs.tag || github.event.release.tag_name, 'yingyu-beta.'))) ||
       (github.repository == 'YKT4896/Yingyu-Test' && startsWith(inputs.tag || github.event.release.tag_name, 'yingyu-beta.'))
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,4 +37,5 @@ jobs:
           CNB_TOKEN: ${{ secrets.CNB_RELEASE_TOKEN }}
           UPDATE_SIGNING_KEY: ${{ secrets.YINGYU_UPDATE_SIGNING_KEY }}
           RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
+          PYTHONUNBUFFERED: "1"
         run: python3 scripts/sync_cnb_release.py
