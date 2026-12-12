@@ -100,35 +100,48 @@ def sign_manifest(platform, channel, version, tag, packages, notes, key, target)
 
 
 def verify_cnb(tag, source, download_dir):
+    print(f"[verify] {source.name}", flush=True)
     target = download_dir / source.name
-    subprocess.run([
-        "curl", "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
-        "--proto-redir", "=https", "--connect-timeout", "15", "--max-time", "240",
-        "--output", str(target), f"{DOWNLOAD}/{tag}/{source.name}",
-    ], check=True)
+    try:
+        subprocess.run([
+            "curl", "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
+            "--proto-redir", "=https", "--connect-timeout", "15", "--max-time", "600",
+            "--output", str(target), f"{DOWNLOAD}/{tag}/{source.name}",
+        ], check=True)
+    except subprocess.CalledProcessError as error:
+        # Callers treat a failed check as "asset needs (re)uploading", so report a
+        # RuntimeError instead of leaking CalledProcessError past their handler.
+        raise RuntimeError(f"CNB download failed for {source.name} with exit code {error.returncode}") from None
     if target.stat().st_size != source.stat().st_size or digest(target) != digest(source):
         raise RuntimeError(f"CNB asset differs from its source: {source.name}")
     target.unlink()
 
 
 def upload_cnb(tag, files, directory):
-    if files:
-        result = subprocess.run([
+    """Upload one attachment per container run.
+
+    Uploading together kept the plugin's output buffered until it exited, so a slow
+    transfer looked like a silent hang and cost every file when the job timed out.
+    One run per file streams the plugin's own progress lines as they happen.
+    """
+    for item in files:
+        print(f"[upload] {item.name} ({item.stat().st_size} bytes)", flush=True)
+        process = subprocess.Popen([
             "docker", "run", "--rm", "-e", "CNB_TOKEN",
             "-e", "CNB_API_ENDPOINT=https://api.cnb.cool",
             "-e", "CNB_WEB_ENDPOINT=https://cnb.cool", "-e", f"CNB_REPO_SLUG={CNB}",
             "-e", f"PLUGIN_TAG={tag}", "-e", "PLUGIN_TTL=0",
-            "-e", "PLUGIN_ATTACHMENTS=" + ",".join(item.name for item in files),
+            "-e", "PLUGIN_ATTACHMENTS=" + item.name,
             "-v", f"{directory}:/workspace:ro", "-w", "/workspace",
             "cnbcool/attachments:latest",
-        ], capture_output=True, text=True)
-        for line in (result.stdout or "").splitlines():
+        ], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+        for line in process.stdout or []:
             if not line.lstrip().startswith("##["):
-                print(line)
-        if result.stderr:
-            print(result.stderr, end="")
-        if result.returncode != 0:
-            raise RuntimeError(f"CNB attachment upload failed with exit code {result.returncode}")
+                print(f"  {line.rstrip()}", flush=True)
+        code = process.wait()
+        if code != 0:
+            raise RuntimeError(f"CNB attachment upload failed for {item.name} with exit code {code}")
+        print(f"[upload] {item.name} uploaded", flush=True)
 
 
 def release_packages(label, assets):
@@ -187,6 +200,7 @@ def main():
             platform_packages = []
             for asset in assets:
                 name = asset["name"]
+                print(f"[fetch] {name} ({asset['size']} bytes)", flush=True)
                 subprocess.run(["gh", "release", "download", tag, "-R", repository, "-p", name, "-D", str(packages)], check=True)
                 installer = packages / name
                 if installer.stat().st_size != asset["size"] or digest(installer) != asset["digest"][7:]:
@@ -197,6 +211,7 @@ def main():
             # editing a GitHub release body must never require re-mirroring to CNB.
             # The manifest carries only installer identity (size/sha256) for update verification.
             sign_manifest(platform, channel, version, tag, platform_packages, "", key, target)
+            print(f"[sign] {target.name}", flush=True)
             output.extend([*platform_packages, target])
         key.unlink()
         mirror = cnb_request(f"/tags/{tag}", allow_missing=True)
@@ -207,6 +222,7 @@ def main():
                 "prerelease": True, "make_latest": "false",
             })
         existing = {asset["name"] for asset in (mirror.get("assets") or [])}
+        print(f"[mirror] tag {tag} id {mirror['id']} existing assets: {sorted(existing) or 'none'}", flush=True)
         to_upload = []
         for item in output:
             if item.suffix == ".json" or item.name not in existing:
@@ -216,6 +232,7 @@ def main():
                     verify_cnb(tag, item, checks)
                 except RuntimeError:
                     to_upload.append(item)
+        print(f"[plan] upload: {[item.name for item in to_upload] or 'nothing, already verified'}", flush=True)
         upload_cnb(tag, to_upload, packages)
         for item in to_upload:
             verify_cnb(tag, item, checks)
