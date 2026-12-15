@@ -1,29 +1,26 @@
 #!/usr/bin/env python3
-"""Keep the CNB mirror inside the agreed release retention policy.
-
-Policy agreed on 2026-12-11:
-  formal channel: keep the newest 5 releases
-  beta channel:   keep the newest 10 releases, and nothing older than 180 days
-
-Only releases are removed; git tags stay untouched (delete_git_tag=false).
-The newest release and any `latest` / `stable` tag are never removed.
-Dry-run by default: pass --apply to actually delete.
-
-Deletion uses the release id endpoint `DELETE /-/releases/{id}`; the tag based
-path returns a gateway 404, so it must not be used.
-"""
+"""Keep ten CNB versions per platform and channel. Preview unless --apply."""
 
 import argparse
+from collections import Counter
+from datetime import datetime
 import json
 import os
+import re
 import sys
-import urllib.error
 import urllib.request
-from datetime import datetime, timedelta, timezone
 
-REPO = os.environ.get("CNB_REPO", "yingyu-player/downloads")
+REPO = "yingyu-player/downloads"
 API = f"https://api.cnb.cool/{REPO}/-/releases"
-PAGE_SIZE = 100
+PAGE_SIZE = 50
+KEEP = 10
+# A release with several architectures still counts once for that platform.
+PACKAGES = {
+    "android": (r"android", r"apk"),
+    "windows": (r"setup|windows", r"exe|msix|msi"),
+    "macos": (r"macos|mac", r"dmg|pkg|zip"),
+    "ios": (r"ios", r"ipa"),
+}
 
 
 def request(path="", method="GET"):
@@ -44,108 +41,135 @@ def request(path="", method="GET"):
     return json.loads(body) if body.strip() else None
 
 
+def identifier(value):
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", str(value or "")):
+        raise ValueError("Invalid CNB identifier")
+    return str(value)
+
+
 def list_releases():
-    """Collect every release. The mirror ignores paging, so dedupe by id."""
-    seen, ordered, page = set(), [], 1
+    seen = {}
+    page = 1
     while True:
         batch = request(f"?page={page}&page_size={PAGE_SIZE}")
-        if not isinstance(batch, list) or not batch:
-            break
-        fresh = [item for item in batch if item.get("id") not in seen]
-        if not fresh:
-            break
-        for item in fresh:
-            seen.add(item.get("id"))
-            ordered.append(item)
-        if len(batch) < PAGE_SIZE:
+        if not isinstance(batch, list):
+            raise ValueError("Missing CNB release list")
+        previous = len(seen)
+        for item in batch:
+            seen[identifier(item["id"])] = item
+        if len(batch) < PAGE_SIZE or len(seen) == previous:
             break
         page += 1
-    return ordered
+    return list(seen.values())
+
+
+def channel(tag):
+    if re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+        return "formal"
+    if re.fullmatch(r"yingyu-beta\.\d+\.\d+\.\d+\.\d+", tag):
+        return "beta"
+    return None
 
 
 def stamp(release):
-    for field in ("published_at", "created_at"):
-        value = release.get(field)
-        if value:
-            return datetime.fromisoformat(value.replace("Z", "+00:00"))
-    return datetime.min.replace(tzinfo=timezone.utc)
+    value = release.get("published_at") or release["created_at"]
+    date = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if date.tzinfo is None:
+        raise ValueError("Missing publication timezone")
+    return date
 
 
-def is_beta(tag):
-    return "beta" in tag.lower()
+def classify(name, tag):
+    label = re.escape(tag.removeprefix("yingyu-"))
+    for platform, (prefix, extension) in PACKAGES.items():
+        if re.fullmatch(rf"yingyu-{platform}-update-v\d+\.json", name, re.I):
+            return platform, "manifest"
+        if re.fullmatch(
+            rf"yingyu-(?:{prefix})(?:-[a-z0-9_]+)*-{label}\.(?:{extension})", name, re.I
+        ):
+            return platform, "package"
+    return None, None
 
 
-def plan(releases, formal_keep, beta_keep, beta_days):
-    now = datetime.now(timezone.utc)
-    cutoff = now - timedelta(days=beta_days)
-    pinned = {
-        release["id"]
-        for release in releases
-        if release.get("is_latest") or release["tag_name"].lower() in {"latest", "stable"}
-    }
-
-    def split(items, keep, cutoff=None):
-        """Newest `keep` survive; expired items and the pinned ones are kept too."""
-        ordered = sorted(items, key=stamp, reverse=True)
-        expired, recent = [], []
-        for item in ordered:
-            (expired if cutoff and stamp(item) < cutoff else recent).append(item)
-        drop = expired + recent[keep:]
-        return [item for item in drop if item["id"] not in pinned]
-
-    formal = [release for release in releases if not is_beta(release["tag_name"])]
-    beta = [release for release in releases if is_beta(release["tag_name"])]
-
-    return [release for release in releases if release["id"] in pinned], \
-        split(formal, formal_keep), split(beta, beta_keep, cutoff)
+def inventory(release):
+    assets = release["assets"]
+    if not isinstance(assets, list):
+        raise ValueError("Incomplete CNB asset list")
+    result = {identifier(a["id"]): a["name"] for a in assets}
+    if len(result) != len(assets) or len(set(result.values())) != len(assets):
+        raise ValueError("Ambiguous asset IDs or names")
+    return result
 
 
-def describe(release):
-    return {
-        "tag": release["tag_name"],
-        "id": release["id"],
-        "channel": "beta" if is_beta(release["tag_name"]) else "formal",
-        "published_at": release.get("published_at") or release.get("created_at"),
-        "size": sum(asset.get("size") or 0 for asset in release.get("assets") or []),
-    }
+def plan(releases):
+    counts = Counter()
+    actions = []
+    eligible = [r for r in releases if channel(r["tag_name"]) and not r.get("draft")]
+    for release in sorted(eligible, key=lambda r: (stamp(r), r["tag_name"]), reverse=True):
+        tag = release["tag_name"]
+        group = channel(tag)
+        if not release.get("assets"):
+            detail = request("/" + identifier(release["id"]))
+            if detail["tag_name"] != tag or detail.get("draft"):
+                raise RuntimeError("CNB release changed during inventory")
+            if not detail.get("assets"):
+                print("skip empty release", tag)
+                continue
+            release = detail
+        assets = inventory(release)
+        kinds = {key: classify(name, tag) for key, name in assets.items()}
+        platforms = {p for p, kind in kinds.values() if kind == "package"}
+        expired = set()
+        for platform in sorted(platforms):
+            counts[group, platform] += 1
+            if counts[group, platform] > KEEP:
+                expired.add(platform)
+        if not expired or release.get("is_latest"):
+            continue
+        # Leave other platforms and any unknown attachments untouched.
+        remove = [key for key, (p, _) in kinds.items() if p in expired]
+        remove.sort(key=lambda key: kinds[key][1] != "manifest")
+        actions.append((release, remove))
+    print("version counts:", dict(counts))
+    return reversed(actions)
+
+
+def apply_action(release, remove):
+    path = "/" + identifier(release["id"])
+    current = request(path)
+    before = inventory(release)
+    if (current["tag_name"] != release["tag_name"] or current.get("draft")
+            or current.get("is_latest") or stamp(current) != stamp(release)
+            or inventory(current) != before):
+        raise RuntimeError("CNB release changed, skipping deletion")
+    if set(remove) == set(before):
+        request(path, method="DELETE")
+        return
+    for key in remove:
+        request(f"{path}/assets/{key}", method="DELETE")
+        del before[key]
+    if inventory(request(path)) != before:
+        raise RuntimeError("Unexpected CNB attachments after pruning")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--formal-keep", type=int, default=5)
-    parser.add_argument("--beta-keep", type=int, default=10)
-    parser.add_argument("--beta-days", type=int, default=180)
-    parser.add_argument("--apply", action="store_true", help="delete instead of listing")
+    parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
-
     releases = list_releases()
-    pinned, formal_drop, beta_drop = plan(releases, args.formal_keep, args.beta_keep, args.beta_days)
-    drop = formal_drop + beta_drop
-
-    print(f"repo={REPO} releases={len(releases)} formal_keep={args.formal_keep} "
-          f"beta_keep={args.beta_keep} beta_days={args.beta_days} apply={args.apply}")
-    print("pinned:", json.dumps([release["tag_name"] for release in pinned], ensure_ascii=False))
-    print(f"planned deletions: {len(drop)}")
-    for release in drop:
-        print("  drop", json.dumps(describe(release), ensure_ascii=False))
-
-    if not drop:
-        print("nothing to do")
-        return 0
-    if not args.apply:
-        print("dry-run: nothing deleted")
-        return 0
-
+    print(f"repo={REPO} releases={len(releases)} keep={KEEP} apply={args.apply}")
     failures = 0
-    for release in drop:
-        try:
-            request("/" + str(release["id"]), method="DELETE")
-            print("  deleted", release["tag_name"])
-        except urllib.error.HTTPError as error:
-            failures += 1
-            print(f"  failed {release['tag_name']} HTTP {error.code}", file=sys.stderr)
-    print(f"deleted={len(drop) - failures} failed={failures}")
-    return 1 if failures else 0
+    for release, remove in plan(releases):
+        assets = inventory(release)
+        scope = "release" if len(remove) == len(assets) else "assets"
+        print(scope, release["tag_name"], [assets[key] for key in remove])
+        if args.apply:
+            try:
+                apply_action(release, remove)
+            except (OSError, RuntimeError, ValueError, KeyError) as error:
+                failures += 1
+                print("failed", release["tag_name"], error, file=sys.stderr)
+    return int(bool(failures))
 
 
 if __name__ == "__main__":

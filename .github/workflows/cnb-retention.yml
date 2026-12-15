@@ -1,12 +1,12 @@
 name: Prune CNB releases
 
-# Keeps the CNB mirror inside the agreed retention policy:
-#   formal channel -> newest 5 releases
-#   beta channel   -> newest 10 releases, nothing older than 180 days
-# Releases are removed, git tags are kept. The scheduled run deletes; a manual
-# run only previews unless `apply` is set to true.
+# CNB only. Keep 10 formal and 10 beta versions independently per platform.
+# Successful mirrors and daily maintenance apply the policy. Manual runs preview by default.
 
 on:
+  workflow_run:
+    workflows: ["Sync releases to CNB"]
+    types: [completed]
   schedule:
     # 19:10 UTC = 03:10 Asia/Shanghai
     - cron: "10 19 * * *"
@@ -26,16 +26,24 @@ concurrency:
 
 jobs:
   prune:
+    if: >-
+      github.repository == 'YKT4896/Yingyu' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
 
       - name: Prune CNB releases
         env:
           CNB_TOKEN: ${{ secrets.CNB_RELEASE_TOKEN }}
         run: |
           ARGS=""
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
             ARGS="--apply"
           elif [ "${{ inputs.apply }}" = "true" ]; then
             ARGS="--apply"
