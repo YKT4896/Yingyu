@@ -1,0 +1,49 @@
+name: Mirror offline translation to CNB
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: cnb-release-mirror
+jobs:
+  translation:
+    if: github.repository == 'YKT4896/Yingyu' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch pinned translation resources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir translation
+          cd translation
+          gh release download translation-mul-zh-1 -R YKT4896/Yingyu-Translation -p LICENSE -p SOURCE.txt -p Qwen2.5-0.5B-Instruct-Q4_K_M.gguf
+          sha256sum -c <<'HASHES'
+          832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e  LICENSE
+          3fe223214a8448ef5fed70f0031ac9204ca4060740020336b1f89d1be9acc40a  SOURCE.txt
+          74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  Qwen2.5-0.5B-Instruct-Q4_K_M.gguf
+          HASHES
+      - name: Append missing attachments without expiry
+        env:
+          CNB_TOKEN: ${{ secrets.CNB_RELEASE_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from scripts.sync_cnb_release import cnb_request, upload_cnb
+          from scripts.prune_cnb_releases import channel
+          tag = 'translation-mul-zh-1'
+          if channel(tag) is not None:
+              raise RuntimeError("Model must be outside installer retention")
+          entry = cnb_request('/tags/' + tag, allow_missing=True)
+          if entry is None:
+              entry = cnb_request('', 'POST', {
+                  'tag_name':tag, 'target_commitish':'main',
+                  'name':'映屿离线字幕翻译模型 · 多语言转简体中文 1',
+                  'body':'Qwen2.5 0.5B · Apache 2.0 · [GitHub](https://github.com/YKT4896/Yingyu-Translation/releases/tag/translation-mul-zh-1)',
+                  'prerelease':True, 'make_latest':'false'})
+          existing = {asset['name'] for asset in (entry.get('assets') or [])}
+          root = Path('translation').resolve()
+          upload_cnb(tag, [p for p in sorted(root.iterdir()) if p.name not in existing], root)
+          PY
