@@ -5,7 +5,7 @@
 
 [Interface screenshots](README.md#-界面预览) · [Download the latest release](https://github.com/YKT4896/Yingyu/releases/latest)
 
-An independent Emby / Jellyfin / WebDAV client for Android phones and tablets and Windows PCs. Browse and search your own library, resume watching and play original files with mpv.
+An independent Emby / Jellyfin client for Android phones and tablets and Windows PCs. Browse and search your own library, resume watching and play original files with mpv.
 
 Features include multiple servers and accounts, watch progress, playback speed, chapters, audio and subtitle selection, and a theater layout on Windows. [Official releases](https://github.com/YKT4896/Yingyu/releases) contain installers, installation notes, checksums, source archives and debug symbols.
 
